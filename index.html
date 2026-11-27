@@ -3959,15 +3959,6 @@
     }
 
     @media (max-width: 600px) {
-      #studyMultipleChoiceModal .modal-card { width:min(680px, calc(100vw - 28px)); max-height:calc(100dvh - 28px); overflow:auto; }
-      .mc-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-      .mc-option { min-width:0; min-height:48px; padding:11px 13px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); text-align:left; font:inherit; cursor:pointer; overflow-wrap:anywhere; }
-      .mc-option:hover:not(:disabled) { border-color:var(--accent); }
-      .mc-option:disabled { cursor:default; opacity:1; }
-      .mc-option.correct { border-color:#239b62; background:rgba(35,155,98,.13); }
-      .mc-option.incorrect { border-color:#d34b4b; background:rgba(211,75,75,.12); }
-      #studyMultipleChoiceModal .quiz-big-word { white-space:pre-wrap; overflow-wrap:anywhere; }
-      @media(max-width:600px) { #studyMultipleChoiceModal .modal-card { width:100%; max-height:calc(100dvh - 12px); padding:12px; } .mc-options { grid-template-columns:1fr; gap:7px; } .mc-option { min-height:42px; padding:9px 11px; } }
 
       #studyQuizModal.modal-backdrop,
       #studyConceptQuizModal.modal-backdrop {
@@ -4227,78 +4218,155 @@
       }
     }
 
-  
 
-    /* Quiz wyboru korzysta z rzeczywistego viewportu i jest przenoszony bezpośrednio do body. */
-    #studyMultipleChoiceModal.modal-backdrop {
-      position: fixed !important;
-      top: var(--study-visual-offset-top, 0px) !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100vw !important;
-      height: var(--study-visual-height, 100dvh) !important;
-      min-height: 0 !important;
+    /* =====================================================================
+       QUIZ WYBORU (mcq-*)
+       Samodzielna nakładka – nie korzysta ze starych .modal-backdrop/.modal-card,
+       więc nie ma konfliktów kaskady. Wyśrodkowanie: fixed + flex + margin:auto.
+       ===================================================================== */
+    .mcq-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100100;
       display: none;
-      place-items: center !important;
+      align-items: center;
+      justify-content: center;
       box-sizing: border-box;
-      padding: 16px !important;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      z-index: 100100 !important;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.68);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
-    #studyMultipleChoiceModal.modal-backdrop.active {
-      display: grid !important;
-      animation: mcBackdropIn .18s ease-out both;
-    }
-    #studyMultipleChoiceModal.modal-backdrop.closing {
-      animation: mcBackdropOut .2s ease-in both;
-      pointer-events: none;
-    }
-    #studyMultipleChoiceModal .modal-card {
-      position: relative !important;
-      inset: auto !important;
-      top: auto !important;
-      left: auto !important;
-      transform: none !important;
-      margin: auto !important;
-      width: min(680px, 100%) !important;
-      max-width: 680px !important;
-      max-height: calc(var(--study-visual-height, 100dvh) - 32px) !important;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
+    .mcq-overlay.active { display: flex; animation: mcqFadeIn .18s ease-out both; }
+    .mcq-overlay.closing { animation: mcqFadeOut .2s ease-in both; pointer-events: none; }
+    .mcq-overlay [hidden] { display: none !important; }
+
+    .mcq-dialog {
+      position: relative;
       box-sizing: border-box;
-      animation: mcCardIn .22s cubic-bezier(.2,.8,.2,1) both;
+      margin: auto;
+      width: min(640px, 100%);
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 18px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(13, 17, 26, 0.98), rgba(5, 7, 12, 0.98));
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.62);
+      animation: mcqPop .22s cubic-bezier(.2, .8, .2, 1) both;
     }
-    #studyMultipleChoiceModal.closing .modal-card { animation: mcCardOut .18s ease-in both; }
-    #studyMultipleChoiceModal .quiz-question-card { min-width: 0; }
-    #studyMultipleChoiceModal .quiz-big-word { white-space: pre-wrap; overflow-wrap: anywhere; }
-    #studyMultipleChoiceModal .mc-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-    #studyMultipleChoiceModal .mc-option {
-      min-width:0; min-height:48px; padding:11px 13px; border:1px solid var(--border);
-      border-radius:12px; background:var(--surface); color:var(--text); text-align:left;
-      font:inherit; cursor:pointer; overflow-wrap:anywhere;
+    .mcq-overlay.closing .mcq-dialog { animation: mcqPopOut .18s ease-in both; }
+
+    .mcq-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .mcq-title { margin: 0 0 6px; font-size: 23px; }
+    .mcq-sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .mcq-close {
+      flex: none; width: 42px; height: 42px; padding: 0; border-radius: 14px;
+      background: rgba(17, 24, 39, 0.92); color: var(--text);
+      border: 1px solid var(--border); box-shadow: none; font-size: 18px;
     }
-    #studyMultipleChoiceModal .mc-option:disabled { cursor:default; opacity:1; }
-    #studyMultipleChoiceModal .mc-option.correct { border-color:#239b62; background:rgba(35,155,98,.13); }
-    #studyMultipleChoiceModal .mc-option.incorrect { border-color:#d34b4b; background:rgba(211,75,75,.12); }
-    #studyMultipleChoiceModal .mc-finish-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
-    #studyMultipleChoiceModal .mc-finish-actions button { width:100%; min-height:48px; }
-    @keyframes mcBackdropIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes mcBackdropOut { from { opacity: 1; } to { opacity: 0; } }
-    @keyframes mcCardIn { from { opacity: 0; transform: translateY(10px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes mcCardOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+    .mcq-screen { display: grid; gap: 14px; }
+    .mcq-screen > button, .mcq-actions button { width: 100%; min-height: 48px; }
+
+    .mcq-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .mcq-stat {
+      min-width: 0; padding: 10px 12px; border-radius: 14px;
+      background: rgba(8, 11, 18, 0.72); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; line-height: 1.35;
+    }
+    .mcq-stat b { display: block; margin-top: 2px; color: var(--text); font-size: 16px; overflow-wrap: anywhere; }
+    .mcq-stat.ok b { color: var(--ok); }
+    .mcq-stat.bad b { color: var(--danger); }
+
+    .mcq-label { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .mcq-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .mcq-level {
+      display: grid; gap: 2px; justify-items: center; padding: 12px 8px;
+      border-radius: 14px; background: rgba(17, 24, 39, 0.9); color: var(--text);
+      border: 1px solid var(--border); box-shadow: none; text-align: center;
+    }
+    .mcq-level b { font-size: 22px; line-height: 1.1; }
+    .mcq-level span { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .mcq-level.selected { border-color: var(--accent); background: rgba(93, 141, 255, 0.16); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .mcq-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    .mcq-progress { height: 6px; border-radius: 99px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+    .mcq-progress > i {
+      display: block; height: 100%; width: 0; border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .3s ease;
+    }
+    .mcq-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mcq-meta { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .mcq-prompt {
+      margin: 2px 0 4px; font-size: clamp(26px, 7vw, 40px); line-height: 1.1; font-weight: 900;
+      letter-spacing: -0.02em; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .mcq-prompt.long { font-size: clamp(17px, 4.4vw, 21px); line-height: 1.4; font-weight: 700; letter-spacing: 0; }
+
+    .mcq-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .mcq-option {
+      display: flex; align-items: center; min-width: 0; min-height: 50px; padding: 11px 13px;
+      text-align: left; font: inherit; font-weight: 600; color: var(--text);
+      background: rgba(17, 24, 39, 0.9); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: none; overflow-wrap: anywhere;
+      transition: border-color .12s ease, background .12s ease, opacity .12s ease;
+    }
+    .mcq-option:hover:not(:disabled) { border-color: var(--accent); filter: none; }
+    .mcq-option:disabled { cursor: default; opacity: 1; }
+    .mcq-option.correct { border-color: #239b62; background: rgba(35, 155, 98, 0.20); color: #dff7ee; }
+    .mcq-option.incorrect { border-color: #d34b4b; background: rgba(211, 75, 75, 0.18); color: #ffe0e0; }
+    .mcq-option.dim { opacity: 0.45; }
+
+    .mcq-feedback { padding: 12px; border-radius: 14px; border: 1px solid var(--border); line-height: 1.45; font-weight: 800; }
+    .mcq-feedback.correct { color: #dff7ee; background: rgba(83, 214, 162, 0.10); border-color: rgba(83, 214, 162, 0.36); }
+    .mcq-feedback.wrong { color: #ffe0e0; background: rgba(255, 107, 107, 0.10); border-color: rgba(255, 107, 107, 0.38); }
+
+    .mcq-result { display: grid; justify-items: center; gap: 6px; padding: 4px 0 2px; text-align: center; }
+    .mcq-ring {
+      --p: 0; display: grid; place-items: center; width: 118px; height: 118px; border-radius: 50%;
+      background: conic-gradient(var(--ok) calc(var(--p) * 1%), rgba(148, 163, 184, 0.18) 0);
+    }
+    .mcq-ring span {
+      display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%;
+      background: #0b0f18; font-size: 26px; font-weight: 900;
+    }
+    .mcq-result h3 { margin: 6px 0 0; font-size: 22px; }
+    .mcq-result p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .mcq-mistakes-title { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .mcq-mistakes { display: grid; gap: 8px; max-height: min(240px, 32vh); max-height: min(240px, 32dvh); overflow-y: auto; }
+    .mcq-mistake {
+      padding: 10px 12px; border-radius: 12px; background: rgba(8, 11, 18, 0.72);
+      border: 1px solid var(--border); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere;
+    }
+    .mcq-mistake .q { color: var(--muted); margin-bottom: 4px; white-space: pre-wrap; }
+    .mcq-mistake .good { color: var(--ok); font-weight: 800; }
+    .mcq-mistake .bad { color: var(--danger); font-size: 13px; }
+    .mcq-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mcq-actions .mcq-wide { grid-column: 1 / -1; }
+
+    @keyframes mcqFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mcqFadeOut { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes mcqPop { from { opacity: 0; transform: translateY(10px) scale(.975); } to { opacity: 1; transform: none; } }
+    @keyframes mcqPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+
     @media (max-width: 600px) {
-      #studyMultipleChoiceModal.modal-backdrop { padding: 8px !important; }
-      #studyMultipleChoiceModal .modal-card { width:100% !important; max-height:calc(var(--study-visual-height, 100dvh) - 16px) !important; padding:12px !important; }
-      #studyMultipleChoiceModal .mc-options { grid-template-columns:1fr; gap:7px; }
-      #studyMultipleChoiceModal .mc-option { min-height:42px; padding:9px 11px; }
-      #studyMultipleChoiceModal .mc-finish-actions { grid-template-columns:1fr; }
+      .mcq-overlay { padding: 10px; }
+      .mcq-dialog { padding: 14px; border-radius: 22px; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+      .mcq-title { font-size: 20px; }
+      .mcq-options { grid-template-columns: 1fr; gap: 7px; }
+      .mcq-options.dense { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mcq-option { min-height: 44px; padding: 9px 11px; }
+      .mcq-options.dense .mcq-option { font-size: 14px; padding: 8px 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #studyMultipleChoiceModal.modal-backdrop.active,
-      #studyMultipleChoiceModal.modal-backdrop.closing,
-      #studyMultipleChoiceModal .modal-card,
-      #studyMultipleChoiceModal.closing .modal-card { animation-duration: .01ms !important; }
+      .mcq-overlay.active, .mcq-overlay.closing, .mcq-dialog, .mcq-overlay.closing .mcq-dialog { animation-duration: .01ms !important; }
+      .mcq-progress > i { transition: none; }
     }
 </style>
 </head>
@@ -4644,49 +4712,72 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       </div>
     </div>
 
-    <div class="modal-backdrop" id="studyMultipleChoiceModal" aria-hidden="true" onclick="handleMultipleChoiceBackdrop(event)">
-      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="studyMultipleChoiceTitle">
-        <div class="modal-head">
+    <div class="mcq-overlay" id="studyMultipleChoiceModal" aria-hidden="true" onclick="handleMultipleChoiceBackdrop(event)">
+      <div class="mcq-dialog" role="dialog" aria-modal="true" aria-labelledby="studyMultipleChoiceTitle">
+        <div class="mcq-head">
           <div>
-            <h3 class="modal-title" id="studyMultipleChoiceTitle">Quiz wyboru</h3>
-            <p class="muted" id="studyMultipleChoiceInfo" style="margin:0;">Wybierz liczbę odpowiedzi, a następnie rozpocznij quiz.</p>
+            <h3 class="mcq-title" id="studyMultipleChoiceTitle">Quiz wyboru</h3>
+            <p class="mcq-sub" id="studyMultipleChoiceInfo"></p>
           </div>
-          <button class="modal-close" onclick="closeMultipleChoiceQuiz()" aria-label="Zamknij quiz">×</button>
+          <button type="button" class="mcq-close" onclick="closeMultipleChoiceQuiz()" aria-label="Zamknij quiz">×</button>
         </div>
-        <div class="quiz-question-card" id="studyMultipleChoiceSetup">
-          <label class="field-label">Liczba opcji odpowiedzi w każdym pytaniu
-            <select id="studyMultipleChoiceSize">
-              <option value="4">4 — łatwy</option>
-              <option value="8">8 — średni</option>
-              <option value="16">16 — trudny</option>
-            </select>
-          </label>
-          <p class="muted" id="studyMultipleChoicePoolInfo" style="margin:0;"></p>
-          <p class="muted" id="studyMultipleChoiceQuestionCount" style="margin:0;"></p>
-          <button onclick="beginMultipleChoiceQuiz()">Rozpocznij quiz</button>
-        </div>
-        <div class="quiz-question-card" id="studyMultipleChoiceQuestion" hidden>
-          <div id="studyMultipleChoiceQuestionContent">
-            <div class="quiz-session-grid">
-              <div class="quiz-session-chip">Pytanie<b id="studyMultipleChoiceProgress">1/1</b></div>
-              <div class="quiz-session-chip">Poprawne<b id="studyMultipleChoiceCorrect">0</b></div>
-              <div class="quiz-session-chip">Błędne<b id="studyMultipleChoiceWrong">0</b></div>
-            </div>
-            <div class="quiz-meta-line" id="studyMultipleChoiceCategory"></div>
-            <div class="quiz-big-word" id="studyMultipleChoicePrompt"></div>
-            <div id="studyMultipleChoiceOptions" class="mc-options"></div>
-            <div id="studyMultipleChoiceFeedback" class="study-result"></div>
-            <button id="studyMultipleChoiceNext" onclick="nextMultipleChoiceQuestion()" disabled>Dalej</button>
+
+        <!-- EKRAN STARTOWY -->
+        <section class="mcq-screen" id="studyMultipleChoiceSetup">
+          <div class="mcq-stats">
+            <div class="mcq-stat">Kategoria<b id="studyMultipleChoiceCategoryName">–</b></div>
+            <div class="mcq-stat">Liczba pytań<b id="studyMultipleChoiceQuestionCount">0</b></div>
           </div>
-          <div class="quiz-question-card" id="studyMultipleChoiceSummary" hidden style="margin:12px 0 0;">
-            <h3 style="margin-top:0;">Quiz zakończony</h3>
-            <div id="studyMultipleChoiceSummaryText"></div>
-            <div class="mc-finish-actions">
-              <button onclick="resetMultipleChoiceQuiz()">Dodaj quiz</button>
-              <button class="ghost" onclick="closeMultipleChoiceQuiz()">Zakończ quiz</button>
+          <div>
+            <div class="mcq-label" id="studyMultipleChoiceLevelLabel">Poziom trudności – liczba opcji w pytaniu</div>
+            <div class="mcq-levels" id="studyMultipleChoiceLevels" role="radiogroup" aria-labelledby="studyMultipleChoiceLevelLabel">
+              <button type="button" class="mcq-level" role="radio" data-count="4" onclick="mcSetLevel(4)"><b>4</b><span>łatwy</span></button>
+              <button type="button" class="mcq-level" role="radio" data-count="8" onclick="mcSetLevel(8)"><b>8</b><span>średni</span></button>
+              <button type="button" class="mcq-level" role="radio" data-count="16" onclick="mcSetLevel(16)"><b>16</b><span>trudny</span></button>
             </div>
           </div>
-        </div>
+          <p class="mcq-note" id="studyMultipleChoicePoolInfo"></p>
+          <p class="mcq-note">Poprawna odpowiedź przechodzi dalej automatycznie. Po błędnej zobaczysz właściwą opcję i sam klikniesz „Dalej”.</p>
+          <button type="button" id="studyMultipleChoiceStart" onclick="beginMultipleChoiceQuiz()">Rozpocznij quiz</button>
+        </section>
+
+        <!-- EKRAN PYTANIA -->
+        <section class="mcq-screen" id="studyMultipleChoiceQuestion" hidden>
+          <div class="mcq-progress" aria-hidden="true"><i id="studyMultipleChoiceBar"></i></div>
+          <div class="mcq-chips">
+            <div class="mcq-stat">Pytanie<b id="studyMultipleChoiceProgress">1/1</b></div>
+            <div class="mcq-stat ok">Poprawne<b id="studyMultipleChoiceCorrect">0</b></div>
+            <div class="mcq-stat bad">Błędne<b id="studyMultipleChoiceWrong">0</b></div>
+          </div>
+          <div class="mcq-meta" id="studyMultipleChoiceCategory"></div>
+          <div class="mcq-prompt" id="studyMultipleChoicePrompt"></div>
+          <div class="mcq-options" id="studyMultipleChoiceOptions"></div>
+          <div class="mcq-feedback" id="studyMultipleChoiceFeedback" role="status" aria-live="polite" hidden></div>
+          <button type="button" id="studyMultipleChoiceNext" onclick="nextMultipleChoiceQuestion()" hidden>Dalej</button>
+        </section>
+
+        <!-- EKRAN WYNIKU -->
+        <section class="mcq-screen" id="studyMultipleChoiceSummary" hidden>
+          <div class="mcq-result">
+            <div class="mcq-ring" id="studyMultipleChoiceRing"><span id="studyMultipleChoicePercent">0%</span></div>
+            <h3 id="studyMultipleChoiceHeadline">Quiz zakończony</h3>
+            <p id="studyMultipleChoiceSummaryText"></p>
+          </div>
+          <div class="mcq-chips" style="grid-template-columns:1fr 1fr;">
+            <div class="mcq-stat ok">Poprawne<b id="studyMultipleChoiceSumCorrect">0</b></div>
+            <div class="mcq-stat bad">Błędne<b id="studyMultipleChoiceSumWrong">0</b></div>
+          </div>
+          <div id="studyMultipleChoiceMistakesWrap" hidden>
+            <p class="mcq-mistakes-title">Do powtórki</p>
+            <div class="mcq-mistakes" id="studyMultipleChoiceMistakes"></div>
+          </div>
+          <p class="mcq-note">Wynik quizu jest niezależny od zaliczeń 1:1 i nie zmienia statusu zapamiętania.</p>
+          <div class="mcq-actions">
+            <button type="button" class="mcq-wide" id="studyMultipleChoiceRetry" onclick="retryMultipleChoiceMistakes()" hidden>Powtórz błędne</button>
+            <button type="button" id="studyMultipleChoiceRestart" onclick="beginMultipleChoiceQuiz()">Zagraj ponownie</button>
+            <button type="button" class="ghost" onclick="closeMultipleChoiceQuiz(true)">Zamknij</button>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -14493,14 +14584,19 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       googleClientIdInput.value = getSavedGoogleClientId();
     }
 
-    // Independent multiple-choice quiz. It reads the same category data as the 1:1 mode,
-    // but does not alter remembered status, spaced-repetition data, or existing quiz sessions.
+    // Quiz wyboru. Niezależny od quizów 1:1: nie zmienia statusów zapamiętania ani danych powtórek.
+    // Zasady: poprawna odpowiedź -> automatyczne przejście dalej; błędna -> pokazujemy właściwą opcję
+    // i czekamy, aż użytkownik kliknie „Dalej”.
+    const MC_AUTO_ADVANCE_MS = 850;
     let multipleChoiceState = null;
+    let mcDifficulty = 4;
+    let mcAdvanceTimer = null;
     const mcModal = document.getElementById("studyMultipleChoiceModal");
-    const mcSize = document.getElementById("studyMultipleChoiceSize");
     const mcSetup = document.getElementById("studyMultipleChoiceSetup");
     const mcQuestion = document.getElementById("studyMultipleChoiceQuestion");
     const mcSummary = document.getElementById("studyMultipleChoiceSummary");
+    const mcById = id => document.getElementById(id);
+    const mcNorm = value => String(value ?? "").toLocaleLowerCase();
 
     function mcShuffle(items) {
       const result = [...items];
@@ -14511,8 +14607,14 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       return result;
     }
 
-    function mcEscape(value) {
-      return escapeHTML(String(value ?? ""));
+    function mcClearTimer() {
+      if (mcAdvanceTimer) { clearTimeout(mcAdvanceTimer); mcAdvanceTimer = null; }
+    }
+
+    function mcOptionsWord(n) {
+      if (n === 1) return "opcja";
+      const last = n % 10, tens = n % 100;
+      return (last >= 2 && last <= 4 && (tens < 10 || tens >= 20)) ? "opcje" : "opcji";
     }
 
     function getMultipleChoiceItems(type) {
@@ -14530,32 +14632,68 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       })).filter(x=>x.prompt && x.answer) };
     }
 
+    // Okno zawsze jest bezpośrednim dzieckiem <body>, więc żaden przodek (transform, filter, overflow)
+    // nie może zaburzyć position:fixed i wyśrodkowania.
     function ensureMultipleChoiceModalRoot() {
       if (mcModal && mcModal.parentElement !== document.body) document.body.appendChild(mcModal);
     }
 
+    function mcShowScreen(name) {
+      mcSetup.hidden = name !== "setup";
+      mcQuestion.hidden = name !== "question";
+      mcSummary.hidden = name !== "summary";
+      const dialog = mcModal.querySelector(".mcq-dialog");
+      if (dialog) dialog.scrollTop = 0;
+    }
+
+    function mcSetLevel(count) {
+      mcDifficulty = Number(count) || 4;
+      document.querySelectorAll("#studyMultipleChoiceLevels .mcq-level").forEach(button => {
+        const on = Number(button.dataset.count) === mcDifficulty;
+        button.classList.toggle("selected", on);
+        button.setAttribute("aria-checked", on ? "true" : "false");
+      });
+      const state = multipleChoiceState;
+      if (!state) return;
+      const max = state.items.length;
+      mcById("studyMultipleChoicePoolInfo").textContent = mcDifficulty > max
+        ? `W tej kategorii jest tylko ${max} ${state.type === "words" ? "słówek" : "pojęć"}, więc pytania będą mieć maksymalnie ${max} ${mcOptionsWord(max)}.`
+        : `Każda pozycja z kategorii pojawi się dokładnie raz, w losowej kolejności.`;
+    }
+
     function openMultipleChoiceQuiz(type) {
       ensureMultipleChoiceModalRoot();
-      updateStudyMobileViewportHeight();
       const data = getMultipleChoiceItems(type);
       if (!data.category) { alert(type === "words" ? "Najpierw wybierz kategorię słówek." : "Najpierw wybierz kategorię pojęć."); return; }
       if (data.items.length < 2) { alert("Do quizu potrzeba co najmniej dwóch poprawnie uzupełnionych pozycji w tej kategorii."); return; }
-      multipleChoiceState = { type, categoryId:data.category.id, categoryName:data.label, items:data.items, order:[], index:0, correct:0, wrong:0, answered:false, finished:false, optionCount:4 };
-      document.getElementById("studyMultipleChoiceTitle").textContent = type === "words" ? "Quiz słówek" : "Quiz pojęć";
-      document.getElementById("studyMultipleChoiceInfo").textContent = type === "words" ? "Rozpoznaj tłumaczenie słowa spośród losowych odpowiedzi." : "Rozpoznaj pojęcie na podstawie definicji.";
-      document.getElementById("studyMultipleChoicePoolInfo").textContent = `Pula: ${data.items.length} ${type === "words" ? "słówek" : "pojęć"}. Każda pozycja pojawi się raz.`;
-      document.getElementById("studyMultipleChoiceQuestionCount").textContent = `Liczba pytań: ${data.items.length}.` ;
-      mcSetup.hidden = false; mcQuestion.hidden = true; mcSummary.hidden = true;
+      mcClearTimer();
+      multipleChoiceState = {
+        type, categoryId:data.category.id, categoryName:data.label, items:data.items,
+        order:[], index:0, totalQuestions:0, correct:0, wrong:0, mistakes:[],
+        answered:false, finished:false, isRetry:false, optionCount:mcDifficulty
+      };
+      mcById("studyMultipleChoiceTitle").textContent = type === "words" ? "Quiz słówek" : "Quiz pojęć";
+      mcById("studyMultipleChoiceInfo").textContent = type === "words" ? "Rozpoznaj tłumaczenie słowa spośród losowych odpowiedzi." : "Rozpoznaj pojęcie na podstawie definicji.";
+      mcById("studyMultipleChoiceCategoryName").textContent = data.label || "–";
+      mcById("studyMultipleChoiceQuestionCount").textContent = String(data.items.length);
+      mcSetLevel(mcDifficulty);
+      mcShowScreen("setup");
       mcModal.classList.remove("closing");
-      mcModal.classList.add("active"); mcModal.setAttribute("aria-hidden","false");
+      mcModal.classList.add("active");
+      mcModal.setAttribute("aria-hidden", "false");
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
+      requestAnimationFrame(() => { try { mcById("studyMultipleChoiceStart").focus({ preventScroll:true }); } catch (_) {} });
     }
 
-    function closeMultipleChoiceQuiz() {
+    function closeMultipleChoiceQuiz(force) {
       if (!mcModal || !mcModal.classList.contains("active") || mcModal.classList.contains("closing")) return;
+      const state = multipleChoiceState;
+      const inProgress = state && !state.finished && !mcQuestion.hidden && (state.correct + state.wrong) > 0;
+      if (force !== true && inProgress && !confirm("Przerwać quiz? Dotychczasowy wynik nie zostanie zapisany.")) return;
+      mcClearTimer();
       mcModal.classList.add("closing");
-      mcModal.setAttribute("aria-hidden","true");
+      mcModal.setAttribute("aria-hidden", "true");
       const finishClose = (event) => {
         if (event && event.target !== mcModal) return;
         if (!mcModal.classList.contains("closing")) return;
@@ -14565,95 +14703,191 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         document.body.style.overflow = "";
       };
       mcModal.addEventListener("animationend", finishClose);
-      // Fallback for browsers that do not dispatch animationend.
-      window.setTimeout(finishClose, 240);
+      window.setTimeout(finishClose, 260); // zapas, gdyby animationend się nie odpaliło
     }
 
-    function handleMultipleChoiceBackdrop(event) { if (event.target === mcModal) closeMultipleChoiceQuiz(); }
+    // Kliknięcie w tło zamyka tylko ekran startowy/wyniku – w trakcie pytań nie kasuje przypadkiem postępu.
+    function handleMultipleChoiceBackdrop(event) {
+      if (event.target !== mcModal) return;
+      if (!mcQuestion.hidden) return;
+      closeMultipleChoiceQuiz(true);
+    }
 
     function beginMultipleChoiceQuiz() {
-      if (!multipleChoiceState) return;
-      const current = getMultipleChoiceItems(multipleChoiceState.type);
-      if (!current.category || current.category.id !== multipleChoiceState.categoryId) { alert("Kategoria uległa zmianie. Otwórz quiz ponownie."); closeMultipleChoiceQuiz(); return; }
-      multipleChoiceState.items = current.items;
+      const state = multipleChoiceState;
+      if (!state) return;
+      const current = getMultipleChoiceItems(state.type);
+      if (!current.category || current.category.id !== state.categoryId) { alert("Kategoria uległa zmianie. Otwórz quiz ponownie."); closeMultipleChoiceQuiz(true); return; }
       if (current.items.length < 2) { alert("Za mało pozycji do utworzenia quizu."); return; }
-      multipleChoiceState.optionCount = Number(mcSize.value) || 4;
-      multipleChoiceState.order = mcShuffle(current.items);
-      multipleChoiceState.totalQuestions = multipleChoiceState.order.length;
-      multipleChoiceState.index = 0; multipleChoiceState.correct = 0; multipleChoiceState.wrong = 0;
-      multipleChoiceState.answered = false; multipleChoiceState.finished = false;
-      mcSetup.hidden = true; mcQuestion.hidden = false; mcSummary.hidden = true;
-      document.getElementById("studyMultipleChoiceQuestionContent").hidden = false;
+      state.items = current.items;
+      state.optionCount = mcDifficulty;
+      state.isRetry = false;
+      mcStartRun(mcShuffle(current.items));
+    }
+
+    function retryMultipleChoiceMistakes() {
+      const state = multipleChoiceState;
+      if (!state || !state.mistakes.length) return;
+      const retryItems = state.mistakes.map(m => m.item);
+      state.isRetry = true;
+      mcStartRun(mcShuffle(retryItems));
+    }
+
+    function mcStartRun(order) {
+      const state = multipleChoiceState;
+      mcClearTimer();
+      state.order = order;
+      state.totalQuestions = order.length;
+      state.index = 0; state.correct = 0; state.wrong = 0; state.mistakes = [];
+      state.answered = false; state.finished = false;
+      mcShowScreen("question");
       renderMultipleChoiceQuestion();
+    }
+
+    function mcUpdateCounters() {
+      const state = multipleChoiceState;
+      mcById("studyMultipleChoiceCorrect").textContent = state.correct;
+      mcById("studyMultipleChoiceWrong").textContent = state.wrong;
     }
 
     function renderMultipleChoiceQuestion() {
       const state = multipleChoiceState;
       if (!state || state.finished) return;
       const item = state.order[state.index];
-      const distractors = state.items.filter(x=>x.id !== item.id).map(x=>x.answer).filter(Boolean);
-      const uniqueDistractors = [...new Set(distractors.filter(x=>x.toLocaleLowerCase() !== item.answer.toLocaleLowerCase()))];
+      const distractors = state.items.filter(x => x.id !== item.id).map(x => x.answer).filter(Boolean);
+      const uniqueDistractors = [...new Set(distractors.filter(x => mcNorm(x) !== mcNorm(item.answer)))];
       const optionCount = Math.min(state.optionCount, state.items.length);
       const choices = mcShuffle([item.answer, ...mcShuffle(uniqueDistractors).slice(0, optionCount - 1)]);
+      const total = state.totalQuestions || state.order.length;
       state.currentItem = item; state.currentChoices = choices; state.answered = false;
-      document.getElementById("studyMultipleChoiceProgress").textContent = `${state.index+1}/${state.totalQuestions || state.order.length}`;
-      document.getElementById("studyMultipleChoiceCorrect").textContent = state.correct;
-      document.getElementById("studyMultipleChoiceWrong").textContent = state.wrong;
-      document.getElementById("studyMultipleChoiceCategory").textContent = `Kategoria: ${state.categoryName} · ${choices.length} ${choices.length===1?"opcja":"opcji"}`;
-      document.getElementById("studyMultipleChoicePrompt").textContent = item.prompt;
-      document.getElementById("studyMultipleChoiceFeedback").className = "study-result";
-      document.getElementById("studyMultipleChoiceFeedback").textContent = "";
-      document.getElementById("studyMultipleChoiceNext").disabled = true;
-      document.getElementById("studyMultipleChoiceNext").textContent = state.index === state.order.length-1 ? "Potwierdź i zobacz wynik" : "Potwierdź i przejdź dalej";
-      document.getElementById("studyMultipleChoiceOptions").innerHTML = choices.map((choice,i)=>`<button type="button" class="mc-option" data-choice="${i}">${mcEscape(choice)}</button>`).join("");
-      document.querySelectorAll("#studyMultipleChoiceOptions .mc-option").forEach((button,i)=>button.addEventListener("click",()=>answerMultipleChoice(i)));
+
+      mcById("studyMultipleChoiceProgress").textContent = `${state.index + 1}/${total}`;
+      mcById("studyMultipleChoiceBar").style.width = `${Math.round(state.index / total * 100)}%`;
+      mcUpdateCounters();
+      mcById("studyMultipleChoiceCategory").textContent =
+        `${state.categoryName} · ${choices.length} ${mcOptionsWord(choices.length)}${state.isRetry ? " · powtórka błędnych" : ""}`;
+      const prompt = mcById("studyMultipleChoicePrompt");
+      prompt.textContent = item.prompt;
+      prompt.classList.toggle("long", item.prompt.length > 60);
+
+      const feedback = mcById("studyMultipleChoiceFeedback");
+      feedback.hidden = true; feedback.className = "mcq-feedback"; feedback.textContent = "";
+      mcById("studyMultipleChoiceNext").hidden = true;
+
+      const box = mcById("studyMultipleChoiceOptions");
+      box.textContent = "";
+      box.classList.toggle("dense", choices.length >= 8);
+      choices.forEach((choice, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "mcq-option";
+        button.textContent = choice;
+        button.addEventListener("click", () => answerMultipleChoice(i));
+        box.appendChild(button);
+      });
     }
 
     function answerMultipleChoice(choiceIndex) {
       const state = multipleChoiceState;
       if (!state || state.answered || state.finished) return;
       const chosen = state.currentChoices[choiceIndex];
-      const correct = chosen.toLocaleLowerCase() === state.currentItem.answer.toLocaleLowerCase();
+      const item = state.currentItem;
+      const isCorrect = mcNorm(chosen) === mcNorm(item.answer);
+      const total = state.totalQuestions || state.order.length;
+      const isLast = state.index + 1 >= total;
       state.answered = true;
-      if (correct) state.correct++; else state.wrong++;
-      document.querySelectorAll("#studyMultipleChoiceOptions .mc-option").forEach((button,i)=>{
+      if (isCorrect) state.correct++;
+      else { state.wrong++; state.mistakes.push({ item, chosen }); }
+      mcUpdateCounters();
+      mcById("studyMultipleChoiceBar").style.width = `${Math.round((state.index + 1) / total * 100)}%`;
+
+      document.querySelectorAll("#studyMultipleChoiceOptions .mcq-option").forEach((button, i) => {
         button.disabled = true;
-        const value = state.currentChoices[i];
-        if (value.toLocaleLowerCase() === state.currentItem.answer.toLocaleLowerCase()) button.classList.add("correct");
+        const isRight = mcNorm(state.currentChoices[i]) === mcNorm(item.answer);
+        if (isRight) button.classList.add("correct");
         else if (i === choiceIndex) button.classList.add("incorrect");
+        else button.classList.add("dim");
       });
-      const feedback = document.getElementById("studyMultipleChoiceFeedback");
-      feedback.className = `study-result active ${correct ? "correct" : "wrong"}`;
-      feedback.textContent = correct ? "Poprawna odpowiedź." : `Niepoprawna odpowiedź. Prawidłowo: ${state.currentItem.answer}`;
-      document.getElementById("studyMultipleChoiceCorrect").textContent = state.correct;
-      document.getElementById("studyMultipleChoiceWrong").textContent = state.wrong;
-      document.getElementById("studyMultipleChoiceNext").disabled = false;
+
+      const feedback = mcById("studyMultipleChoiceFeedback");
+      feedback.hidden = false;
+      const nextButton = mcById("studyMultipleChoiceNext");
+
+      if (isCorrect) {
+        // Poprawna odpowiedź: krótkie potwierdzenie i automatyczne przejście dalej.
+        feedback.className = "mcq-feedback correct";
+        feedback.textContent = "Poprawna odpowiedź ✓";
+        nextButton.hidden = true;
+        mcClearTimer();
+        mcAdvanceTimer = setTimeout(() => { mcAdvanceTimer = null; nextMultipleChoiceQuestion(); }, MC_AUTO_ADVANCE_MS);
+      } else {
+        // Błędna odpowiedź: zatrzymujemy się, pokazujemy poprawną opcję i czekamy na „Dalej”.
+        feedback.className = "mcq-feedback wrong";
+        feedback.textContent = `Niepoprawna odpowiedź. Prawidłowo: ${item.answer}`;
+        nextButton.textContent = isLast ? "Zobacz wynik" : "Dalej";
+        nextButton.hidden = false;
+        try { nextButton.scrollIntoView({ block:"nearest" }); nextButton.focus({ preventScroll:true }); } catch (_) {}
+      }
     }
 
     function nextMultipleChoiceQuestion() {
       const state = multipleChoiceState;
-      if (!state || !state.answered) return;
-      // Advance exactly once per answered item; finish only after the final item.
-      if (state.index + 1 >= (state.totalQuestions || state.order.length)) {
-        state.finished = true;
-        document.getElementById("studyMultipleChoiceQuestionContent").hidden = true;
-        mcSummary.hidden = false;
-        const total = state.correct + state.wrong;
-        const percent = total ? Math.round(state.correct / total * 100) : 0;
-        document.getElementById("studyMultipleChoiceSummaryText").innerHTML = `<p><b>${state.correct}/${total} poprawnych (${percent}%).</b></p><p>Błędne odpowiedzi: ${state.wrong}.</p><p>Wykorzystano wszystkie pozycje z kategorii „${mcEscape(state.categoryName)}”.</p><p class="muted">Wynik quizu jest niezależny od zaliczeń 1:1 i nie zmienia statusu zapamiętania.</p>`;
-        return;
-      }
+      if (!state || !state.answered || state.finished) return;
+      mcClearTimer();
+      if (state.index + 1 >= (state.totalQuestions || state.order.length)) { showMultipleChoiceSummary(); return; }
       state.index++;
       renderMultipleChoiceQuestion();
     }
 
-    function resetMultipleChoiceQuiz() {
-      if (!multipleChoiceState) return;
-      mcSetup.hidden = false; mcQuestion.hidden = true; mcSummary.hidden = true;
-      document.getElementById("studyMultipleChoiceQuestionContent").hidden = false;
-      document.getElementById("studyMultipleChoicePoolInfo").textContent = `Pula: ${multipleChoiceState.items.length} pozycji. Każda pojawi się raz.`;
-      document.getElementById("studyMultipleChoiceQuestionCount").textContent = `Liczba pytań: ${multipleChoiceState.items.length}.`;
+    function showMultipleChoiceSummary() {
+      const state = multipleChoiceState;
+      state.finished = true;
+      const total = state.correct + state.wrong;
+      const percent = total ? Math.round(state.correct / total * 100) : 0;
+      mcById("studyMultipleChoiceBar").style.width = "100%";
+      mcById("studyMultipleChoiceRing").style.setProperty("--p", percent);
+      mcById("studyMultipleChoicePercent").textContent = `${percent}%`;
+      mcById("studyMultipleChoiceHeadline").textContent =
+        percent === 100 ? "Bezbłędnie!" : percent >= 80 ? "Świetny wynik!" : percent >= 50 ? "Dobra robota" : "Warto jeszcze powtórzyć";
+      mcById("studyMultipleChoiceSummaryText").textContent =
+        `${state.correct} z ${total} poprawnych · kategoria „${state.categoryName}”${state.isRetry ? " · powtórka błędnych" : ""}`;
+      mcById("studyMultipleChoiceSumCorrect").textContent = state.correct;
+      mcById("studyMultipleChoiceSumWrong").textContent = state.wrong;
+
+      const list = mcById("studyMultipleChoiceMistakes");
+      list.textContent = "";
+      state.mistakes.forEach(({ item, chosen }) => {
+        const row = document.createElement("div"); row.className = "mcq-mistake";
+        const q = document.createElement("div"); q.className = "q"; q.textContent = item.prompt;
+        const good = document.createElement("div"); good.className = "good"; good.textContent = `Poprawnie: ${item.answer}`;
+        const bad = document.createElement("div"); bad.className = "bad"; bad.textContent = `Twoja odpowiedź: ${chosen}`;
+        row.append(q, good, bad);
+        list.appendChild(row);
+      });
+      mcById("studyMultipleChoiceMistakesWrap").hidden = state.mistakes.length === 0;
+
+      const retry = mcById("studyMultipleChoiceRetry");
+      retry.hidden = state.mistakes.length === 0;
+      retry.textContent = `Powtórz błędne (${state.mistakes.length})`;
+      // Gdy są błędy, „Powtórz błędne” jest akcją główną; bez błędów główną akcją jest „Zagraj ponownie”.
+      mcById("studyMultipleChoiceRestart").classList.toggle("ghost", state.mistakes.length > 0);
+
+      mcShowScreen("summary");
+      try { (state.mistakes.length ? retry : mcById("studyMultipleChoiceRestart")).focus({ preventScroll:true }); } catch (_) {}
     }
+
+    document.addEventListener("keydown", event => {
+      if (!mcModal || !mcModal.classList.contains("active") || mcModal.classList.contains("closing")) return;
+      if (event.key === "Escape") { event.preventDefault(); closeMultipleChoiceQuiz(); return; }
+      if (event.key !== "Enter") return;
+      const state = multipleChoiceState;
+      const nextButton = mcById("studyMultipleChoiceNext");
+      // Enter przechodzi dalej po błędnej odpowiedzi (gdy przycisk ma fokus, zrobi to natywne kliknięcie).
+      if (state && !mcQuestion.hidden && state.answered && !nextButton.hidden && document.activeElement !== nextButton) {
+        event.preventDefault();
+        nextMultipleChoiceQuestion();
+      }
+    });
 
     updateNotePasswordInputState();
     updateDriveAutoSyncUi();
