@@ -4229,13 +4229,14 @@
 
   
 
-    /* Multiple-choice quiz: always centered, viewport-safe, with clear enter/exit motion. */
+    /* Quiz wyboru korzysta z rzeczywistego viewportu i jest przenoszony bezpośrednio do body. */
     #studyMultipleChoiceModal.modal-backdrop {
       position: fixed !important;
-      inset: 0 !important;
+      top: var(--study-visual-offset-top, 0px) !important;
+      left: 0 !important;
+      right: 0 !important;
       width: 100vw !important;
-      height: 100vh !important;
-      height: 100dvh !important;
+      height: var(--study-visual-height, 100dvh) !important;
       min-height: 0 !important;
       display: none;
       place-items: center !important;
@@ -4262,53 +4263,36 @@
       margin: auto !important;
       width: min(680px, 100%) !important;
       max-width: 680px !important;
-      max-height: calc(100vh - 32px) !important;
-      max-height: calc(100dvh - 32px) !important;
+      max-height: calc(var(--study-visual-height, 100dvh) - 32px) !important;
       overflow-x: hidden !important;
       overflow-y: auto !important;
       box-sizing: border-box;
       animation: mcCardIn .22s cubic-bezier(.2,.8,.2,1) both;
     }
-    #studyMultipleChoiceModal.closing .modal-card {
-      animation: mcCardOut .18s ease-in both;
-    }
+    #studyMultipleChoiceModal.closing .modal-card { animation: mcCardOut .18s ease-in both; }
     #studyMultipleChoiceModal .quiz-question-card { min-width: 0; }
     #studyMultipleChoiceModal .quiz-big-word { white-space: pre-wrap; overflow-wrap: anywhere; }
-    #studyMultipleChoiceModal .mc-options {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
+    #studyMultipleChoiceModal .mc-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
     #studyMultipleChoiceModal .mc-option {
-      min-width: 0;
-      min-height: 48px;
-      padding: 11px 13px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--text);
-      text-align: left;
-      font: inherit;
-      cursor: pointer;
-      overflow-wrap: anywhere;
+      min-width:0; min-height:48px; padding:11px 13px; border:1px solid var(--border);
+      border-radius:12px; background:var(--surface); color:var(--text); text-align:left;
+      font:inherit; cursor:pointer; overflow-wrap:anywhere;
     }
-    #studyMultipleChoiceModal .mc-option:disabled { cursor: default; opacity: 1; }
-    #studyMultipleChoiceModal .mc-option.correct { border-color: #239b62; background: rgba(35,155,98,.13); }
-    #studyMultipleChoiceModal .mc-option.incorrect { border-color: #d34b4b; background: rgba(211,75,75,.12); }
+    #studyMultipleChoiceModal .mc-option:disabled { cursor:default; opacity:1; }
+    #studyMultipleChoiceModal .mc-option.correct { border-color:#239b62; background:rgba(35,155,98,.13); }
+    #studyMultipleChoiceModal .mc-option.incorrect { border-color:#d34b4b; background:rgba(211,75,75,.12); }
+    #studyMultipleChoiceModal .mc-finish-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+    #studyMultipleChoiceModal .mc-finish-actions button { width:100%; min-height:48px; }
     @keyframes mcBackdropIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes mcBackdropOut { from { opacity: 1; } to { opacity: 0; } }
     @keyframes mcCardIn { from { opacity: 0; transform: translateY(10px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes mcCardOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(8px) scale(.98); } }
     @media (max-width: 600px) {
       #studyMultipleChoiceModal.modal-backdrop { padding: 8px !important; }
-      #studyMultipleChoiceModal .modal-card {
-        width: 100% !important;
-        max-height: calc(100vh - 16px) !important;
-        max-height: calc(100dvh - 16px) !important;
-        padding: 12px !important;
-      }
-      #studyMultipleChoiceModal .mc-options { grid-template-columns: 1fr; gap: 7px; }
-      #studyMultipleChoiceModal .mc-option { min-height: 42px; padding: 9px 11px; }
+      #studyMultipleChoiceModal .modal-card { width:100% !important; max-height:calc(var(--study-visual-height, 100dvh) - 16px) !important; padding:12px !important; }
+      #studyMultipleChoiceModal .mc-options { grid-template-columns:1fr; gap:7px; }
+      #studyMultipleChoiceModal .mc-option { min-height:42px; padding:9px 11px; }
+      #studyMultipleChoiceModal .mc-finish-actions { grid-template-columns:1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       #studyMultipleChoiceModal.modal-backdrop.active,
@@ -4682,21 +4666,26 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           <button onclick="beginMultipleChoiceQuiz()">Rozpocznij quiz</button>
         </div>
         <div class="quiz-question-card" id="studyMultipleChoiceQuestion" hidden>
-          <div class="quiz-session-grid">
-            <div class="quiz-session-chip">Pytanie<b id="studyMultipleChoiceProgress">1/1</b></div>
-            <div class="quiz-session-chip">Poprawne<b id="studyMultipleChoiceCorrect">0</b></div>
-            <div class="quiz-session-chip">Błędne<b id="studyMultipleChoiceWrong">0</b></div>
+          <div id="studyMultipleChoiceQuestionContent">
+            <div class="quiz-session-grid">
+              <div class="quiz-session-chip">Pytanie<b id="studyMultipleChoiceProgress">1/1</b></div>
+              <div class="quiz-session-chip">Poprawne<b id="studyMultipleChoiceCorrect">0</b></div>
+              <div class="quiz-session-chip">Błędne<b id="studyMultipleChoiceWrong">0</b></div>
+            </div>
+            <div class="quiz-meta-line" id="studyMultipleChoiceCategory"></div>
+            <div class="quiz-big-word" id="studyMultipleChoicePrompt"></div>
+            <div id="studyMultipleChoiceOptions" class="mc-options"></div>
+            <div id="studyMultipleChoiceFeedback" class="study-result"></div>
+            <button id="studyMultipleChoiceNext" onclick="nextMultipleChoiceQuestion()" disabled>Dalej</button>
           </div>
-          <div class="quiz-meta-line" id="studyMultipleChoiceCategory"></div>
-          <div class="quiz-big-word" id="studyMultipleChoicePrompt"></div>
-          <div id="studyMultipleChoiceOptions" class="mc-options"></div>
-          <div id="studyMultipleChoiceFeedback" class="study-result"></div>
-          <button id="studyMultipleChoiceNext" onclick="nextMultipleChoiceQuestion()" disabled>Dalej</button>
-        </div>
-        <div class="quiz-question-card" id="studyMultipleChoiceSummary" hidden>
-          <h3>Quiz zakończony</h3>
-          <div id="studyMultipleChoiceSummaryText"></div>
-          <button onclick="resetMultipleChoiceQuiz()">Nowy quiz</button>
+          <div class="quiz-question-card" id="studyMultipleChoiceSummary" hidden style="margin:12px 0 0;">
+            <h3 style="margin-top:0;">Quiz zakończony</h3>
+            <div id="studyMultipleChoiceSummaryText"></div>
+            <div class="mc-finish-actions">
+              <button onclick="resetMultipleChoiceQuiz()">Dodaj quiz</button>
+              <button class="ghost" onclick="closeMultipleChoiceQuiz()">Zakończ quiz</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -5968,6 +5957,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
       if (!height || !document.documentElement) return;
       document.documentElement.style.setProperty("--study-visual-height", `${Math.round(height)}px`);
+      const offsetTop = window.visualViewport ? window.visualViewport.offsetTop : 0;
+      document.documentElement.style.setProperty("--study-visual-offset-top", `${Math.round(offsetTop)}px`);
     }
 
     function setStudyKeyboardMode(active) {
@@ -14539,7 +14530,13 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       })).filter(x=>x.prompt && x.answer) };
     }
 
+    function ensureMultipleChoiceModalRoot() {
+      if (mcModal && mcModal.parentElement !== document.body) document.body.appendChild(mcModal);
+    }
+
     function openMultipleChoiceQuiz(type) {
+      ensureMultipleChoiceModalRoot();
+      updateStudyMobileViewportHeight();
       const data = getMultipleChoiceItems(type);
       if (!data.category) { alert(type === "words" ? "Najpierw wybierz kategorię słówek." : "Najpierw wybierz kategorię pojęć."); return; }
       if (data.items.length < 2) { alert("Do quizu potrzeba co najmniej dwóch poprawnie uzupełnionych pozycji w tej kategorii."); return; }
@@ -14551,6 +14548,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       mcSetup.hidden = false; mcQuestion.hidden = true; mcSummary.hidden = true;
       mcModal.classList.remove("closing");
       mcModal.classList.add("active"); mcModal.setAttribute("aria-hidden","false");
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
     }
 
     function closeMultipleChoiceQuiz() {
@@ -14562,6 +14561,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         if (!mcModal.classList.contains("closing")) return;
         mcModal.classList.remove("active", "closing");
         mcModal.removeEventListener("animationend", finishClose);
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
       };
       mcModal.addEventListener("animationend", finishClose);
       // Fallback for browsers that do not dispatch animationend.
@@ -14582,6 +14583,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       multipleChoiceState.index = 0; multipleChoiceState.correct = 0; multipleChoiceState.wrong = 0;
       multipleChoiceState.answered = false; multipleChoiceState.finished = false;
       mcSetup.hidden = true; mcQuestion.hidden = false; mcSummary.hidden = true;
+      document.getElementById("studyMultipleChoiceQuestionContent").hidden = false;
       renderMultipleChoiceQuestion();
     }
 
@@ -14602,7 +14604,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       document.getElementById("studyMultipleChoiceFeedback").className = "study-result";
       document.getElementById("studyMultipleChoiceFeedback").textContent = "";
       document.getElementById("studyMultipleChoiceNext").disabled = true;
-      document.getElementById("studyMultipleChoiceNext").textContent = state.index === state.order.length-1 ? "Zobacz wynik" : "Dalej";
+      document.getElementById("studyMultipleChoiceNext").textContent = state.index === state.order.length-1 ? "Potwierdź i zobacz wynik" : "Potwierdź i przejdź dalej";
       document.getElementById("studyMultipleChoiceOptions").innerHTML = choices.map((choice,i)=>`<button type="button" class="mc-option" data-choice="${i}">${mcEscape(choice)}</button>`).join("");
       document.querySelectorAll("#studyMultipleChoiceOptions .mc-option").forEach((button,i)=>button.addEventListener("click",()=>answerMultipleChoice(i)));
     }
@@ -14633,7 +14635,9 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       if (!state || !state.answered) return;
       // Advance exactly once per answered item; finish only after the final item.
       if (state.index + 1 >= (state.totalQuestions || state.order.length)) {
-        state.finished = true; mcQuestion.hidden = true; mcSummary.hidden = false;
+        state.finished = true;
+        document.getElementById("studyMultipleChoiceQuestionContent").hidden = true;
+        mcSummary.hidden = false;
         const total = state.correct + state.wrong;
         const percent = total ? Math.round(state.correct / total * 100) : 0;
         document.getElementById("studyMultipleChoiceSummaryText").innerHTML = `<p><b>${state.correct}/${total} poprawnych (${percent}%).</b></p><p>Błędne odpowiedzi: ${state.wrong}.</p><p>Wykorzystano wszystkie pozycje z kategorii „${mcEscape(state.categoryName)}”.</p><p class="muted">Wynik quizu jest niezależny od zaliczeń 1:1 i nie zmienia statusu zapamiętania.</p>`;
@@ -14646,6 +14650,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     function resetMultipleChoiceQuiz() {
       if (!multipleChoiceState) return;
       mcSetup.hidden = false; mcQuestion.hidden = true; mcSummary.hidden = true;
+      document.getElementById("studyMultipleChoiceQuestionContent").hidden = false;
       document.getElementById("studyMultipleChoicePoolInfo").textContent = `Pula: ${multipleChoiceState.items.length} pozycji. Każda pojawi się raz.`;
       document.getElementById("studyMultipleChoiceQuestionCount").textContent = `Liczba pytań: ${multipleChoiceState.items.length}.`;
     }
