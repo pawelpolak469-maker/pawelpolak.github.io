@@ -4959,6 +4959,78 @@
     .sx-dd-menu.open .sx-dd-opt:nth-child(4) { animation-delay: .06s; }
     .sx-dd-menu.open .sx-dd-opt:nth-child(5) { animation-delay: .08s; }
     .sx-dd-menu.open .sx-dd-opt:nth-child(n+6) { animation-delay: .10s; }
+
+    /* ===== v66: komputer, okienko startowe nauki, RIR i wykres progresu ===== */
+    :root { --gutter: 16px; }
+    body { padding-left: var(--gutter) !important; padding-right: var(--gutter) !important; }
+    header { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); padding-left: var(--gutter) !important; padding-right: var(--gutter) !important; }
+
+    @media (min-width: 900px) {
+      :root { --gutter: 32px; }
+      .header-inner { max-width: 1180px; margin-left: auto; margin-right: auto; }
+      .card { max-width: 1180px; margin-left: auto; margin-right: auto; padding-top: 18px !important; }
+      .section-head { margin-bottom: 22px; }
+      .section-title { font-size: 30px; }
+      .dashboard-grid { gap: 16px; margin: 20px 0 28px; }
+      .sx-tabs, .tr-tabs { max-width: 560px; }
+      .sx-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+      .sx-card { padding: 22px; }
+      .sx-card .sx-count { font-size: 44px; }
+      .modal-card { width: min(760px, 100%); padding: 28px; }
+      .mcq-dialog { width: min(720px, 100%); padding: 28px; }
+      #studyStartModal .mcq-dialog { width: min(560px, 100%); }
+      .quiz-question-card { padding: 24px; }
+      .tr-card { padding: 18px; }
+      .tr-h-chart { padding: 18px; }
+    }
+    @media (min-width: 1100px) {
+      .study-word-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .study-word-list > .empty-box { grid-column: 1 / -1; }
+      #trainingDayList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+      #trainingDayList > .empty-box { grid-column: 1 / -1; }
+    }
+
+    /* okienko startowe nauki (używa stylów quizu wyboru) */
+    #studyStartModal .mcq-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    #studyStartModal .mcq-stat b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #studyStartModal .mcq-counts { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+
+    /* trening: RIR, odchylenie od schematu, przełączniki wykresu */
+    .tr-rir { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 4px 28px; }
+    .tr-rir > span { color: var(--muted); font-size: 12px; font-weight: 700; margin-right: 2px; }
+    .tr-rir button { min-width: 38px; height: 32px; padding: 0 10px; border-radius: 10px; background: var(--panel-soft); color: var(--muted); border: 1px solid var(--border); box-shadow: none; font-weight: 800; font-size: 13px; }
+    .tr-rir button.on { background: rgba(255, 209, 102, .16); border-color: rgba(255, 209, 102, .6); color: #ffd166; }
+    .tr-set .tr-r.diff { border-color: rgba(255, 209, 102, .55); }
+    .tr-rirtoggle.on, button.ghost.tr-rirtoggle.on { border-color: var(--accent) !important; background: rgba(93, 141, 255, .16) !important; }
+    .tr-h-chart-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+    .tr-h-chart-h .muted { font-size: 12.5px; }
+    .tr-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .tr-metric { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: var(--panel-soft); color: var(--muted); border: 1px solid var(--border); box-shadow: none; font-weight: 700; font-size: 13px; }
+    .tr-metric i { width: 10px; height: 10px; border-radius: 50%; background: var(--mc); opacity: .45; }
+    .tr-metric.on { color: var(--text); border-color: var(--mc); box-shadow: 0 0 0 1px var(--mc) inset; }
+    .tr-metric.on i { opacity: 1; }
+    .tr-h-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+    .tr-h-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .tr-h-legend i { width: 10px; height: 10px; border-radius: 50%; }
+    .tr-h-legend b { color: var(--text); }
+    .tr-h-note { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; }
+
+    /* hover tylko dla kursora: globalne button:hover dawało biały przycisk z jasnym tekstem */
+    @media (hover: hover) {
+      button.tr-chip:not(.on):hover, button.tr-step:hover, button.tr-metric:not(.on):hover, .tr-rir button:not(.on):hover,
+      button.tr-tab:not(.on):hover, button.sx-tab:not(.on):hover { background: rgba(255, 255, 255, .08); color: var(--text); }
+      button.tr-chip.on:hover { background: rgba(93, 141, 255, .28); }
+      button.tr-metric.on:hover { background: rgba(255, 255, 255, .06); }
+      .tr-rir button.on:hover { background: rgba(255, 209, 102, .24); }
+      .tr-card:not(.done) .tr-check:hover, .tr-set:not(.done) .tr-ok:hover { background: rgba(255, 255, 255, .08); color: var(--text); }
+    }
+
+    /* ===== v67: własne okna dialogowe (zamiast natywnych confirm/alert) ===== */
+    .app-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+    .app-dialog-actions button { flex: 1 1 120px; min-height: 46px; }
+    .app-dialog-input { width: 100%; height: 48px; margin-top: 14px; }
+    .app-dialog-msg { margin: 0; white-space: pre-line; color: var(--muted); line-height: 1.5; }
+    #studyStartManual { text-align: center; font-weight: 800; }
 </style>
 </head>
 
@@ -5171,11 +5243,11 @@ libro = książka"></textarea>
 
       <div class="sx-cards" data-pane="learn">
         <div class="sx-card learn"><h4>Start nauki</h4><span class="sx-count" data-src="studyWrongStat">0</span>
-          <p>do nauki · bierze do 10 niezapamiętanych słów i powtarza każde 4 razy.</p>
-          <button onclick="openStudyQuizModal('learn')">Start nauki</button></div>
+          <p>do nauki · wybierasz ile niezapamiętanych słów (domyślnie 10); każde wraca 4 razy.</p>
+          <button onclick="openStudyStart('words', 'learn')">Start nauki</button></div>
         <div class="sx-card review"><h4>Przypominajka</h4><span class="sx-count" data-src="studyCorrectStat">0</span>
-          <p>zapamiętane · do 20 słów najdłużej niepowtarzanych, po 2 razy. Świeże błędy mają priorytet.</p>
-          <button class="ghost" onclick="openStudyQuizModal('review')">Przypominajka</button></div>
+          <p>zapamiętane · wybierasz ile słów (domyślnie 20), po 2 razy. Najdłużej niepowtarzane i świeże błędy mają priorytet.</p>
+          <button class="ghost" onclick="openStudyStart('words', 'review')">Przypominajka</button></div>
         <div class="sx-card quiz"><h4>Quiz wyboru</h4><span class="sx-count" data-src="studyWordsStat">0</span>
           <p>w kategorii · pytania zamknięte (4, 8 lub 16 opcji). Nie zmienia statusu zapamiętania.</p>
           <button class="ghost" onclick="openMultipleChoiceQuiz('words')">Rozpocznij quiz</button></div>
@@ -5220,11 +5292,11 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
         <div class="sx-cards" data-pane="learn">
           <div class="sx-card learn"><h4>Start nauki pojęć</h4><span class="sx-count" data-src="studyWrongStat">0</span>
-            <p>do nauki · bierze do 10 niezapamiętanych pojęć i powtarza każde 4 razy.</p>
-            <button onclick="openStudyConceptQuizModal('learn')">Start nauki</button></div>
+            <p>do nauki · wybierasz ile niezapamiętanych pojęć (domyślnie 10); każde wraca 4 razy.</p>
+            <button onclick="openStudyStart('concepts', 'learn')">Start nauki</button></div>
           <div class="sx-card review"><h4>Powtórka pojęć</h4><span class="sx-count" data-src="studyCorrectStat">0</span>
-            <p>zapamiętane · do 20 pojęć, każde 2 razy.</p>
-            <button class="ghost" onclick="openStudyConceptQuizModal('review')">Powtórka</button></div>
+            <p>zapamiętane · wybierasz ile pojęć (domyślnie 20), każde 2 razy.</p>
+            <button class="ghost" onclick="openStudyStart('concepts', 'review')">Powtórka</button></div>
           <div class="sx-card quiz"><h4>Quiz wyboru</h4><span class="sx-count" data-src="studyWordsStat">0</span>
             <p>pojęć w kategorii · pytania zamknięte, bez wpływu na status zapamiętania.</p>
             <button class="ghost" onclick="openMultipleChoiceQuiz('concepts')">Rozpocznij quiz</button></div>
@@ -5310,6 +5382,35 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           </div>
           <div class="quiz-status-note" id="studyConceptQuizStatusNote">Brak aktywnego pytania.</div>
         </div>
+      </div>
+    </div>
+
+    <div class="mcq-overlay" id="studyStartModal" aria-hidden="true" onclick="if (event.target === this) closeStudyStart()">
+      <div class="mcq-dialog" role="dialog" aria-modal="true" aria-labelledby="studyStartTitle">
+        <div class="mcq-head">
+          <div>
+            <h3 class="mcq-title" id="studyStartTitle">Start nauki</h3>
+            <p class="mcq-sub" id="studyStartInfo"></p>
+          </div>
+          <button type="button" class="mcq-close" onclick="closeStudyStart()" aria-label="Zamknij">×</button>
+        </div>
+        <section class="mcq-screen">
+          <div class="mcq-stats">
+            <div class="mcq-stat">Kategoria<b id="studyStartCategory">–</b></div>
+            <div class="mcq-stat">Dostępne<b id="studyStartAvailable">0</b></div>
+            <div class="mcq-stat">Pytań w sesji<b id="studyStartEntries">0</b></div>
+          </div>
+          <div>
+            <div class="mcq-label" id="studyStartCountLabel">Liczba słówek w sesji</div>
+            <div class="mcq-counts" id="studyStartCounts" role="radiogroup" aria-labelledby="studyStartCountLabel"></div>
+          </div>
+          <label class="field-label">Własna liczba (wpisz ręcznie)
+            <input type="number" id="studyStartManual" inputmode="numeric" min="1" step="1" placeholder="np. 12" oninput="spManual(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmStudyStart(); }" />
+          </label>
+          <p class="mcq-note" id="studyStartNote"></p>
+          <button type="button" id="studyStartGo" onclick="confirmStudyStart()">Rozpocznij</button>
+          <button type="button" class="ghost" id="studyStartResume" onclick="resumeStudyStart()" hidden>Wznów trwającą sesję</button>
+        </section>
       </div>
     </div>
 
@@ -5425,14 +5526,15 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
         <div class="settings-grid note-category-grid note-folder-control-grid">
           <label class="field-label">
-            Hasło folderu opcjonalnie
-            <input id="noteFolderPasswordInput" type="password" placeholder="Ustaw hasło dla folderu z pola wyżej" />
+            Hasło folderu (nowe lub zmieniane)
+            <input id="noteFolderPasswordInput" type="password" placeholder="Wpisz hasło dla folderu z pola wyżej" />
           </label>
 
           <div class="field-label">
             Folder
             <div class="settings-row" style="margin-top: 0;">
-              <button class="ghost" onclick="createOrUpdateNoteFolder()">Utwórz / ustaw folder</button>
+              <button class="ghost" onclick="createOrUpdateNoteFolder()">Utwórz folder</button>
+              <button class="ghost" onclick="setNoteFolderPasswordFromInput()">Ustaw hasło</button>
               <button class="ghost" onclick="clearNoteFolderPasswordFromInput()">Usuń hasło</button>
               <button class="danger" onclick="deleteNoteFolderFromInput()">Usuń folder</button>
             </div>
@@ -5621,7 +5723,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         <div>
           <h2 class="section-title">Trening</h2>
           <p class="muted">
-            Wpisuj ciężary i powtórzenia serii dzień po dniu, przeglądaj całą historię i korzystaj z automatycznego timera przerw.
+            Wpisuj ciężary i faktycznie wykonane powtórzenia serii dzień po dniu (schemat ćwiczenia zostaje bez zmian), zapisuj RIR, śledź progres na wykresie i korzystaj z timera przerw.
           </p>
         </div>
       </div>
@@ -7446,6 +7548,50 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       return clean || "Ogólne";
     }
 
+
+    /* ===== v67: własne okna dialogowe — działają tam, gdzie przeglądarka blokuje confirm()/alert() ===== */
+    function appDialog(opts) {
+      opts = opts || {};
+      return new Promise(resolve => {
+        const prevFocus = document.activeElement;
+        const ov = document.createElement("div");
+        ov.className = "mcq-overlay active";
+        ov.style.zIndex = "100400";
+        ov.innerHTML = `<div class="mcq-dialog" role="alertdialog" aria-modal="true" style="width:min(440px,100%)">
+          <h3 class="mcq-title"></h3><p class="app-dialog-msg"></p>
+          ${opts.input ? '<input class="app-dialog-input" autocomplete="off" />' : ""}
+          <div class="app-dialog-actions">${opts.cancel === null ? "" : '<button type="button" class="ghost" data-k="cancel"></button>'}<button type="button" data-k="ok"></button></div></div>`;
+        ov.querySelector(".mcq-title").textContent = opts.title || "Potwierdź";
+        ov.querySelector(".app-dialog-msg").textContent = opts.message || "";
+        const okBtn = ov.querySelector('[data-k="ok"]'), cancelBtn = ov.querySelector('[data-k="cancel"]'), inp = ov.querySelector("input");
+        okBtn.textContent = opts.ok || "OK";
+        if (opts.danger) okBtn.classList.add("danger");
+        if (cancelBtn) cancelBtn.textContent = opts.cancel || "Anuluj";
+        if (inp) { inp.type = opts.input.type || "text"; inp.placeholder = opts.input.placeholder || ""; }
+        const done = value => {
+          document.removeEventListener("keydown", onKey, true);
+          ov.remove();
+          try { prevFocus && prevFocus.focus && prevFocus.focus({ preventScroll: true }); } catch (_) {}
+          resolve(value);
+        };
+        const accept = () => done(inp ? inp.value : true);
+        const reject = () => done(inp ? null : false);
+        function onKey(e) {
+          if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); reject(); }
+          else if (e.key === "Enter" && !(e.target && e.target.tagName === "BUTTON")) { e.preventDefault(); e.stopPropagation(); accept(); }
+        }
+        okBtn.addEventListener("click", accept);
+        if (cancelBtn) cancelBtn.addEventListener("click", reject);
+        ov.addEventListener("click", e => { if (e.target === ov) reject(); });
+        document.addEventListener("keydown", onKey, true);
+        document.body.appendChild(ov);
+        try { (inp || (opts.danger && cancelBtn) || okBtn).focus({ preventScroll: true }); } catch (_) {}
+      });
+    }
+    const appConfirm = (message, opts) => appDialog(Object.assign({ message, ok: "Potwierdź", danger: true }, opts || {}));
+    const appNotice = (message, title) => appDialog({ title: title || "Informacja", message, cancel: null });
+    const appPrompt = (message, opts) => appDialog(Object.assign({ message, input: { type: "password" }, ok: "Dalej", title: "Wpisz hasło" }, opts || {}));
+
     function normalizeNoteFolders() {
       const folderSet = new Set(["Ogólne"]);
 
@@ -7513,12 +7659,13 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const typed = normalizeNoteCategory(noteCategoryInput.value);
       const existingName = getExistingNoteFolderName(typed);
       const exists = noteFolderExists(typed);
-      const shouldDisable = exists && typed !== "Ogólne";
+      // pole jest zablokowane tylko dla folderu z hasłem, którego jeszcze nie odblokowano
+      const shouldDisable = exists && Boolean(noteFolderPasswords[existingName]) && !unlockedNoteFolders.has(existingName);
 
       noteFolderPasswordInput.disabled = shouldDisable;
       noteFolderPasswordInput.placeholder = shouldDisable
-        ? `Folder "${existingName}" już istnieje — hasła nie da się nadpisać tym polem`
-        : "Ustaw hasło tylko przy tworzeniu nowego folderu";
+        ? `Folder "${existingName}" ma hasło — odblokuj go na liście, aby je zmienić`
+        : (exists ? `Nowe hasło dla folderu "${existingName}"` : "Hasło nowego folderu (opcjonalnie)");
 
       if (shouldDisable) noteFolderPasswordInput.value = "";
     }
@@ -7542,43 +7689,82 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       }
 
       if (cleanPassword) {
-        alert(`Folder "${existingName}" już istnieje. Hasło nie zostało zmienione, żeby nie dało się go nadpisać bez znajomości starego hasła.`);
+        if (!noteFolderPasswords[existingName] || unlockedNoteFolders.has(existingName)) {
+          noteFolderPasswords[existingName] = encodeFolderPassword(cleanPassword);
+          unlockedNoteFolders.add(existingName);
+        } else {
+          appNotice(`Folder "${existingName}" ma hasło i jest zablokowany. Hasło nie zostało zmienione.`);
+        }
       }
 
       saveNoteFolders();
       return existingName;
     }
 
-    function createOrUpdateNoteFolder() {
+    async function createOrUpdateNoteFolder() {
       if (!noteCategoryInput) return;
+      const typedPassword = noteFolderPasswordInput ? noteFolderPasswordInput.value.trim() : "";
+      if (typedPassword) return setNoteFolderPasswordFromInput();
 
-      const rawCategory = noteCategoryInput.value;
-      const existedBefore = noteFolderExists(rawCategory);
-      const category = ensureNoteFolder(rawCategory, existedBefore ? "" : (noteFolderPasswordInput ? noteFolderPasswordInput.value : ""));
+      const existedBefore = noteFolderExists(noteCategoryInput.value);
+      const category = ensureNoteFolder(noteCategoryInput.value, "");
       noteCategoryInput.value = category;
-      if (noteFolderPasswordInput) noteFolderPasswordInput.value = "";
       renderNoteCategoryOptions();
       updateNotePasswordInputState();
       renderNotes();
-      alert(existedBefore
-        ? `Folder "${category}" już istniał. Nie zmieniono jego hasła.`
-        : `Folder "${category}" został utworzony${noteFolderPasswords[category] ? " z hasłem." : "."}`);
+      await appNotice(existedBefore ? `Folder "${category}" już istnieje.` : `Folder "${category}" został utworzony.`);
     }
 
-    function clearNoteFolderPasswordFromInput() {
-      if (!noteCategoryInput) return;
-      const category = normalizeNoteCategory(noteCategoryInput.value);
+    async function setNoteFolderPasswordFromInput() {
+      if (!noteCategoryInput || !noteFolderPasswordInput) return;
+      const password = noteFolderPasswordInput.value.trim();
+      if (!password) { await appNotice("Wpisz hasło w polu „Hasło folderu”, a potem kliknij „Ustaw hasło”."); return; }
 
-      if (!noteFolderPasswords[category]) {
-        alert("Ten folder nie ma ustawionego hasła.");
+      const existedBefore = noteFolderExists(noteCategoryInput.value);
+      const name = existedBefore ? getExistingNoteFolderName(noteCategoryInput.value) : normalizeNoteCategory(noteCategoryInput.value);
+      if (existedBefore && noteFolderPasswords[name] && !unlockedNoteFolders.has(name)) {
+        await appNotice(`Folder "${name}" ma już hasło. Odblokuj go na liście folderów poniżej, a dopiero potem zmień hasło.`);
         return;
       }
 
-      if (!confirm(`Usunąć hasło z folderu "${category}"?`)) return;
+      ensureNoteFolder(name, "");
+      noteFolderPasswords[name] = encodeFolderPassword(password);
+      unlockedNoteFolders.add(name);
+      saveNoteFolders();
+      noteCategoryInput.value = name;
+      noteFolderPasswordInput.value = "";
+      renderNoteCategoryOptions();
+      updateNotePasswordInputState();
+      renderNotes();
+      await appNotice(`Hasło folderu "${name}" zostało ustawione. Folder jest teraz odblokowany do czasu zablokowania lub odświeżenia strony.`);
+    }
+
+    async function clearNoteFolderPasswordFromInput() {
+      if (!noteCategoryInput) return;
+      const category = getExistingNoteFolderName(noteCategoryInput.value);
+
+      if (!noteFolderPasswords[category]) {
+        await appNotice("Ten folder nie ma ustawionego hasła.");
+        return;
+      }
+
+      if (!(await requireNoteFolderUnlocked(category, "usunięcia hasła"))) return;
+      if (!(await appConfirm(`Usunąć hasło z folderu "${category}"?`, { ok: "Usuń hasło" }))) return;
       delete noteFolderPasswords[category];
       unlockedNoteFolders.delete(category);
       saveNoteFolders();
+      updateNotePasswordInputState();
       renderNotes();
+    }
+
+    // Zwraca true, gdy folder nie ma hasła, jest odblokowany albo użytkownik poda poprawne hasło.
+    async function requireNoteFolderUnlocked(category, purpose) {
+      if (!noteFolderPasswords[category] || unlockedNoteFolders.has(category)) return true;
+      const typed = await appPrompt(`Folder "${category}" jest chroniony hasłem. Wpisz hasło, aby potwierdzić ${purpose || "operację"}.`);
+      if (typed === null) return false;
+      if (noteFolderPasswords[category] === encodeFolderPassword(typed)) return true;
+      await appNotice("Niepoprawne hasło folderu.");
+      return false;
     }
 
     function isNoteFolderLocked(category) {
@@ -7608,27 +7794,33 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderNotes();
     }
 
-    function removeRenderedNoteFolderPassword(groupIndex) {
+    async function removeRenderedNoteFolderPassword(groupIndex) {
       const category = renderedNoteFolderCategories[groupIndex];
       if (!category || !noteFolderPasswords[category]) return;
-      if (!confirm(`Usunąć hasło z folderu "${category}"?`)) return;
+      if (!(await appConfirm(`Usunąć hasło z folderu "${category}"?`, { ok: "Usuń hasło" }))) return;
       delete noteFolderPasswords[category];
       unlockedNoteFolders.delete(category);
       saveNoteFolders();
       renderNotes();
     }
 
-    function deleteNoteFolder(category) {
-      const normalized = normalizeNoteCategory(category);
+    async function deleteNoteFolder(category) {
       normalizeNoteFolders();
 
-      if (!normalized || !noteFolders.includes(normalized)) {
-        alert("Nie znaleziono takiego folderu.");
+      if (!String(category || "").trim()) {
+        await appNotice("Wpisz nazwę folderu w polu „Folder / kategoria” albo użyj przycisku „Usuń folder” przy folderze na liście.");
         return;
       }
 
+      if (!noteFolderExists(category)) {
+        await appNotice("Nie znaleziono takiego folderu.");
+        return;
+      }
+
+      const normalized = getExistingNoteFolderName(category);
+
       if (normalized === "Ogólne") {
-        alert("Folderu Ogólne nie można usunąć, bo jest folderem awaryjnym dla notatek bez kategorii.");
+        await appNotice("Folderu Ogólne nie można usunąć, bo jest folderem awaryjnym dla notatek bez kategorii.");
         return;
       }
 
@@ -7637,7 +7829,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         ? `Usunąć folder "${normalized}"? ${notesInFolder} notatek zostanie przeniesionych do folderu Ogólne.`
         : `Usunąć pusty folder "${normalized}"?`;
 
-      if (!confirm(message)) return;
+      if (!(await appConfirm(message, { ok: "Usuń folder" }))) return;
+      if (!(await requireNoteFolderUnlocked(normalized, "usunięcia folderu"))) return;
 
       notes = notes.map(note => (
         normalizeNoteCategory(note.category) === normalized
@@ -7654,6 +7847,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
       saveNotes();
       saveNoteFolders();
+      renderNoteCategoryOptions();
+      updateNotePasswordInputState();
       renderNotes();
       renderDevelopment();
     }
@@ -8178,6 +8373,22 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     const studyConceptReviewBatchLimit = studyReviewBatchLimit;
     const studyConceptReviewRepetitions = studyReviewRepetitions;
 
+    /* v66: wybór liczby słówek / pojęć w sesji (0 = wszystkie dostępne) */
+    const STUDY_PICK_KEY = "habit-pixel-study-pick";
+    const studyPick = { words: { learn: null, review: null }, concepts: { learn: null, review: null } };
+    try {
+      const savedPick = JSON.parse(localStorage.getItem(STUDY_PICK_KEY));
+      ["words", "concepts"].forEach(kind => ["learn", "review"].forEach(mode => {
+        const v = savedPick && savedPick[kind] ? savedPick[kind][mode] : null;
+        if (v === 0 || (Number.isFinite(v) && v > 0)) studyPick[kind][mode] = v;
+      }));
+    } catch (_) {}
+    function getStudyBatchLimit(kind, mode, fallback) {
+      const v = studyPick[kind] ? studyPick[kind][mode] : null;
+      if (v === 0) return Infinity;
+      return Number.isFinite(v) && v > 0 ? v : fallback;
+    }
+
     function getExpectedStudyWordSessionShape(language, mode = "learn", options = {}) {
       const normalizedMode = getNormalizedStudyMode(mode);
       const useAllRememberedReview = normalizedMode === "review" && Boolean(options.allRemembered);
@@ -8187,8 +8398,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         : words.filter(word => !word.remembered);
       const repetitions = normalizedMode === "review" ? studyReviewRepetitions : studyLearnRepetitions;
       const batchSize = normalizedMode === "review"
-        ? Math.min(useAllRememberedReview ? candidates.length : studyReviewBatchLimit, candidates.length)
-        : Math.min(studyLearnBatchLimit, candidates.length);
+        ? Math.min(useAllRememberedReview ? candidates.length : getStudyBatchLimit("words", "review", studyReviewBatchLimit), candidates.length)
+        : Math.min(getStudyBatchLimit("words", "learn", studyLearnBatchLimit), candidates.length);
       return {
         batchSize,
         queueSize: batchSize * repetitions,
@@ -8221,8 +8432,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         : concepts.filter(concept => !concept.remembered);
       const repetitions = normalizedMode === "review" ? studyConceptReviewRepetitions : studyConceptLearnRepetitions;
       const batchSize = normalizedMode === "review"
-        ? Math.min(useAllRememberedReview ? candidates.length : studyConceptReviewBatchLimit, candidates.length)
-        : Math.min(studyConceptLearnBatchLimit, candidates.length);
+        ? Math.min(useAllRememberedReview ? candidates.length : getStudyBatchLimit("concepts", "review", studyConceptReviewBatchLimit), candidates.length)
+        : Math.min(getStudyBatchLimit("concepts", "learn", studyConceptLearnBatchLimit), candidates.length);
       return {
         batchSize,
         queueSize: batchSize * repetitions,
@@ -8571,7 +8782,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderStudy();
     }
 
-    function deleteStudyLanguage() {
+    async function deleteStudyLanguage() {
       normalizeStudy();
       const activeConcepts = isStudyConceptTabActive();
       const category = activeConcepts ? getSelectedStudyConceptCategory() : getSelectedStudyLanguage();
@@ -8582,7 +8793,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       }
 
       const label = activeConcepts ? "pojęciami" : "słówkami";
-      if (!confirm(`Usunąć kategorię "${category.name}" razem ze wszystkimi ${label}?`)) return;
+      if (!(await appConfirm(`Usunąć kategorię "${category.name}" razem ze wszystkimi ${label}?`))) return;
 
       if (activeConcepts) {
         study.conceptCategories = study.conceptCategories.filter(item => item.id !== category.id);
@@ -8643,11 +8854,11 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderStudy();
     }
 
-    function deleteStudyWord(wordIndex) {
+    async function deleteStudyWord(wordIndex) {
       const language = getSelectedStudyLanguage();
       if (!language || !language.words[wordIndex]) return;
 
-      if (!confirm("Usunąć to słówko?")) return;
+      if (!(await appConfirm("Usunąć to słówko?"))) return;
       const removedWordId = language.words[wordIndex].id;
       language.words.splice(wordIndex, 1);
       if (currentStudySession && currentStudySession.languageId === language.id && currentStudyQuiz && currentStudyQuiz.wordId === removedWordId) {
@@ -8973,10 +9184,10 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderStudy();
     }
 
-    function deleteStudyConcept(conceptIndex) {
+    async function deleteStudyConcept(conceptIndex) {
       const language = getSelectedStudyConceptCategory();
       if (!language || !Array.isArray(language.concepts) || !language.concepts[conceptIndex]) return;
-      if (!confirm("Usunąć to pojęcie?")) return;
+      if (!(await appConfirm("Usunąć to pojęcie?"))) return;
       const removedConceptId = language.concepts[conceptIndex].id;
       language.concepts.splice(conceptIndex, 1);
       if (currentStudyConceptSession && currentStudyConceptSession.languageId === language.id && currentStudyConceptQuiz && currentStudyConceptQuiz.conceptId === removedConceptId) {
@@ -9146,8 +9357,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       }
 
       const batchSize = normalizedMode === "review"
-        ? Math.min(useAllRememberedReview ? candidates.length : studyConceptReviewBatchLimit, candidates.length)
-        : Math.min(studyConceptLearnBatchLimit, candidates.length);
+        ? Math.min(useAllRememberedReview ? candidates.length : getStudyBatchLimit("concepts", "review", studyConceptReviewBatchLimit), candidates.length)
+        : Math.min(getStudyBatchLimit("concepts", "learn", studyConceptLearnBatchLimit), candidates.length);
       const selected = normalizedMode === "review"
         ? (useAllRememberedReview ? shuffleStudyItems(candidates) : candidates.slice(0, batchSize))
         : shuffleStudyItems(candidates).slice(0, batchSize);
@@ -9860,8 +10071,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
       clearTimeout(studyCorrectAutoNextTimer);
       const batchSize = normalizedMode === "review"
-        ? Math.min(useAllRememberedReview ? candidates.length : studyReviewBatchLimit, candidates.length)
-        : Math.min(studyLearnBatchLimit, candidates.length);
+        ? Math.min(useAllRememberedReview ? candidates.length : getStudyBatchLimit("words", "review", studyReviewBatchLimit), candidates.length)
+        : Math.min(getStudyBatchLimit("words", "learn", studyLearnBatchLimit), candidates.length);
       const selected = normalizedMode === "review"
         ? (useAllRememberedReview ? shuffleStudyItems(candidates) : candidates.slice(0, batchSize))
         : shuffleStudyItems(candidates).slice(0, batchSize);
@@ -10051,7 +10262,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
       if (!currentStudySession) {
         if (studyQuizModalTitle) studyQuizModalTitle.textContent = "Nauka turami";
-        if (studyQuizModeInfo) studyQuizModeInfo.textContent = "Start nauki bierze do 10 słów i daje 40 wpisów. Przypominajka bierze do 20 słów i też daje 40 wpisów.";
+        if (studyQuizModeInfo) studyQuizModeInfo.textContent = "Liczbę słówek wybierzesz w oknie startowym (Start nauki / Przypominajka).";
         studyQuizPrompt.textContent = "Wybierz tryb nauki z przycisków w zakładce Nauka.";
         if (studyQuizDrawButton) {
           studyQuizDrawButton.disabled = false;
@@ -10116,7 +10327,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         ? (currentStudySession.reviewAll
           ? "Pełna przypominajka przepuszcza wszystkie zapamiętane słowa po 2 razy, w losowej kolejności."
           : "Tryb dla słów zapamiętanych. Najstarsze przypominajki mają pierwszeństwo; kilka błędów może cofnąć słowo do zwykłej nauki.")
-        : "Tryb bierze do 10 niezapamiętanych słów i powtarza je po 4 razy.";
+        : "Tryb bierze wybraną partię niezapamiętanych słów i powtarza je po 4 razy.";
 
       studyQuizPrompt.innerHTML = `
         <div class="quiz-session-grid">
@@ -12003,9 +12214,9 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function deleteNote(index) {
+    async function deleteNote(index) {
       if (!notes[index]) return;
-      if (!confirm("Usunąć tę notatkę na stałe?")) return;
+      if (!(await appConfirm("Usunąć tę notatkę na stałe?"))) return;
 
       const noteId = notes[index].id || String(index);
       expandedNoteIds.delete(noteId);
@@ -13077,14 +13288,14 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function clearTrainingDays() {
+    async function clearTrainingDays() {
       normalizeTraining();
       if (!training.days.length) {
         alert("Plan już jest pusty.");
         return;
       }
 
-      if (!confirm("Usunąć wszystkie dni treningowe razem z ćwiczeniami?")) return;
+      if (!(await appConfirm("Usunąć wszystkie dni treningowe razem z ćwiczeniami?"))) return;
 
       training.days = [];
       openedExerciseKey = null;
@@ -13182,12 +13393,12 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderTraining();
     }
 
-    function deleteExercise(dayIndex, exerciseIndex) {
+    async function deleteExercise(dayIndex, exerciseIndex) {
       const day = training.days[dayIndex];
       const exercise = day && day.exercises[exerciseIndex];
       if (!exercise) return;
 
-      if (!confirm(`Usunąć ćwiczenie "${exercise.name}"?`)) return;
+      if (!(await appConfirm(`Usunąć ćwiczenie "${exercise.name}"?`))) return;
 
       day.exercises.splice(exerciseIndex, 1);
       openedExerciseKey = null;
@@ -13197,11 +13408,11 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function deleteTrainingDay(dayIndex) {
+    async function deleteTrainingDay(dayIndex) {
       const day = training.days[dayIndex];
       if (!day) return;
 
-      if (!confirm(`Usunąć cały dzień/blok "${day.name}" razem z ćwiczeniami?`)) return;
+      if (!(await appConfirm(`Usunąć cały dzień/blok "${day.name}" razem z ćwiczeniami?`))) return;
 
       training.days.splice(dayIndex, 1);
       openedExerciseKey = null;
@@ -13305,8 +13516,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       });
     }
 
-    function resetTraining() {
-      if (!confirm("Reset danych: usunąć cały plan treningowy razem z wykonaniami? Tej operacji nie da się cofnąć bez kopii zapasowej.")) return;
+    async function resetTraining() {
+      if (!(await appConfirm("Reset danych: usunąć cały plan treningowy razem z wykonaniami? Tej operacji nie da się cofnąć bez kopii zapasowej."))) return;
 
       training = createDefaultTraining();
       openedExerciseKey = null;
@@ -13390,12 +13601,12 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       scheduleRenderHabits();
     }
 
-    function resetHabit(index) {
+    async function resetHabit(index) {
       const habit = habits[index];
 
       if (!habit) return;
 
-      if (!confirm(`Na pewno zresetować znacznik "${habit.name}"?`)) return;
+      if (!(await appConfirm(`Na pewno zresetować znacznik "${habit.name}"?`))) return;
 
       habit.completed = [];
 
@@ -13418,7 +13629,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       switchView("settings");
     }
 
-    function removeLastHabit() {
+    async function removeLastHabit() {
       if (habits.length <= 1) {
         alert("Musi zostać przynajmniej jeden znacznik.");
         return;
@@ -13426,7 +13637,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
       const lastHabit = habits[habits.length - 1];
 
-      if (!confirm(`Usunąć ostatni znacznik: "${lastHabit.name}"?`)) return;
+      if (!(await appConfirm(`Usunąć ostatni znacznik: "${lastHabit.name}"?`))) return;
 
       habits.pop();
 
@@ -13439,8 +13650,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       switchView("settings");
     }
 
-    function resetAllHabits() {
-      if (!confirm("Reset danych: usunąć wszystkie wykonane dni z Rytmu dnia? Tej operacji nie da się cofnąć bez kopii zapasowej.")) return;
+    async function resetAllHabits() {
+      if (!(await appConfirm("Reset danych: usunąć wszystkie wykonane dni z Rytmu dnia? Tej operacji nie da się cofnąć bez kopii zapasowej."))) return;
 
       habits.forEach(habit => {
         habit.completed = [];
@@ -13450,8 +13661,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       scheduleRenderHabits();
     }
 
-    function resetStudyWordsData() {
-      if (!confirm("Usunąć wszystkie kategorie słówek, słówka i ich statystyki? Pojęcia zostaną bez zmian.")) return;
+    async function resetStudyWordsData() {
+      if (!(await appConfirm("Usunąć wszystkie kategorie słówek, słówka i ich statystyki? Pojęcia zostaną bez zmian."))) return;
 
       study.languages = [];
       study.selectedLanguageId = "";
@@ -13464,8 +13675,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function resetStudyConceptsData() {
-      if (!confirm("Usunąć wszystkie kategorie pojęć, pojęcia i ich statystyki? Słówka zostaną bez zmian.")) return;
+    async function resetStudyConceptsData() {
+      if (!(await appConfirm("Usunąć wszystkie kategorie pojęć, pojęcia i ich statystyki? Słówka zostaną bez zmian."))) return;
 
       study.conceptCategories = [];
       study.selectedConceptCategoryId = "";
@@ -13482,8 +13693,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function resetStudyData() {
-      if (!confirm("Reset danych: usunąć wszystkie kategorie nauki, słówka, pojęcia i statystyki quizu? Tej operacji nie da się cofnąć bez kopii zapasowej.")) return;
+    async function resetStudyData() {
+      if (!(await appConfirm("Reset danych: usunąć wszystkie kategorie nauki, słówka, pojęcia i statystyki quizu? Tej operacji nie da się cofnąć bez kopii zapasowej."))) return;
 
       study = createDefaultStudy();
       clearAllStudyRuntimeState();
@@ -13499,8 +13710,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function resetNotesData() {
-      if (!confirm("Reset danych: usunąć wszystkie notatki, foldery i hasła folderów? Tej operacji nie da się cofnąć bez kopii zapasowej.")) return;
+    async function resetNotesData() {
+      if (!(await appConfirm("Reset danych: usunąć wszystkie notatki, foldery i hasła folderów? Tej operacji nie da się cofnąć bez kopii zapasowej."))) return;
 
       notes = [];
       noteFolders = ["Ogólne"];
@@ -13518,8 +13729,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function resetProfileData() {
-      if (!confirm("Reset danych: przywrócić domyślny profil użytkownika? Pomiary wagi zostaną bez zmian.")) return;
+    async function resetProfileData() {
+      if (!(await appConfirm("Reset danych: przywrócić domyślny profil użytkownika? Pomiary wagi zostaną bez zmian."))) return;
 
       profile = createDefaultProfile();
       saveProfileToStorage();
@@ -13583,7 +13794,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function deleteHabit(index) {
+    async function deleteHabit(index) {
       if (habits.length <= 1) {
         alert("Musi zostać przynajmniej jeden znacznik.");
         return;
@@ -13592,7 +13803,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const habit = habits[index];
       if (!habit) return;
 
-      if (!confirm(`Usunąć znacznik "${habit.name}"?`)) return;
+      if (!(await appConfirm(`Usunąć znacznik "${habit.name}"?`))) return;
 
       habits.splice(index, 1);
       openedEditIndex = null;
@@ -15176,8 +15387,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       }
     }
 
-    function resetWeights() {
-      if (!confirm("Reset danych: usunąć wszystkie pomiary wagi? Tej operacji nie da się cofnąć bez kopii zapasowej.")) return;
+    async function resetWeights() {
+      if (!(await appConfirm("Reset danych: usunąć wszystkie pomiary wagi? Tej operacji nie da się cofnąć bez kopii zapasowej."))) return;
 
       weights = [];
       profile = createDefaultProfile();
@@ -15676,11 +15887,135 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     });
 
 
+
+    /* ===== v66/v67: okienko startowe nauki — wybór liczby słówek / pojęć (przyciski + ręcznie) ===== */
+    const spModal = document.getElementById("studyStartModal");
+    let spState = { kind: "words", mode: "learn", count: 0, total: 0, reps: 4, running: false };
+
+    function spTotal(kind, mode) {
+      if (kind === "concepts") {
+        const cat = getSelectedStudyConceptCategory();
+        return cat && Array.isArray(cat.concepts) ? getConceptCandidates(cat, mode).length : 0;
+      }
+      const lang = getSelectedStudyLanguage();
+      return lang && Array.isArray(lang.words) ? lang.words.filter(w => mode === "review" ? w.remembered : !w.remembered).length : 0;
+    }
+
+    function spDirect(kind, mode) {
+      if (kind === "concepts") openStudyConceptQuizModal(mode); else openStudyQuizModal(mode);
+    }
+
+    function openStudyStart(kind, mode) {
+      kind = kind === "concepts" ? "concepts" : "words";
+      mode = mode === "review" ? "review" : "learn";
+      const total = spTotal(kind, mode);
+      if (!spModal || total < 1) return spDirect(kind, mode); // brak materiału: dotychczasowy komunikat
+
+      const session = kind === "concepts" ? currentStudyConceptSession : currentStudySession;
+      const running = Boolean(session && !session.finished);
+      const def = kind === "concepts"
+        ? (mode === "review" ? studyConceptReviewBatchLimit : studyConceptLearnBatchLimit)
+        : (mode === "review" ? studyReviewBatchLimit : studyLearnBatchLimit);
+      const saved = studyPick[kind][mode];
+      const reps = mode === "review" ? studyReviewRepetitions : studyLearnRepetitions;
+      spState = { kind, mode, total, reps, running, count: saved === 0 ? total : Math.min(saved || def, total) };
+
+      const noun = kind === "concepts" ? "pojęć" : "słówek";
+      const cat = kind === "concepts" ? getSelectedStudyConceptCategory() : getSelectedStudyLanguage();
+      const titles = { words: { learn: "Start nauki", review: "Przypominajka" }, concepts: { learn: "Nauka pojęć", review: "Powtórka pojęć" } };
+      document.getElementById("studyStartTitle").textContent = titles[kind][mode];
+      document.getElementById("studyStartInfo").textContent = mode === "review"
+        ? `Powtórka ${noun} już zapamiętanych — najdłużej niepowtarzane mają pierwszeństwo. Każde wraca ${reps} razy.`
+        : `Nauka ${noun} jeszcze niezapamiętanych, losowo. Każde wraca ${reps} razy.`;
+      document.getElementById("studyStartCategory").textContent = cat && cat.name ? cat.name : "–";
+      document.getElementById("studyStartAvailable").textContent = String(total);
+      document.getElementById("studyStartCountLabel").textContent = `Liczba ${noun} w sesji`;
+      const manual = document.getElementById("studyStartManual");
+      manual.max = String(total);
+      manual.value = "";
+
+      // trwająca sesja: można ją wznowić albo zacząć nową z wybraną liczbą
+      const resume = document.getElementById("studyStartResume");
+      resume.hidden = !running;
+      if (running) {
+        const left = kind === "concepts"
+          ? (session.queue.length - session.index) : (session.queue.length - session.index);
+        resume.textContent = `Wznów trwającą sesję (zostało ${Math.max(0, left)})`;
+      }
+      document.getElementById("studyStartGo").textContent = running ? "Zacznij nową sesję" : "Rozpocznij";
+      spRenderCounts();
+
+      spModal.classList.add("active");
+      spModal.setAttribute("aria-hidden", "false");
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      try { document.getElementById("studyStartGo").focus({ preventScroll: true }); } catch (_) {}
+    }
+
+    function spRenderCounts() {
+      const { total, count, reps, running } = spState;
+      const box = document.getElementById("studyStartCounts");
+      const options = [5, 10, 15, 20, 30, 50].filter(n => n < total);
+      const isPreset = n => count === n || (n === total && count >= total);
+      let html = options.map(n => `<button type="button" class="mcq-count${count === n ? " selected" : ""}" role="radio" aria-checked="${count === n}" onclick="spSetCount(${n})">${n}</button>`).join("");
+      html += `<button type="button" class="mcq-count all${count >= total ? " selected" : ""}" role="radio" aria-checked="${count >= total}" onclick="spSetCount(${total})">Wszystko (${total})</button>`;
+      box.innerHTML = html;
+      document.getElementById("studyStartEntries").textContent = String(count * reps);
+      const manual = document.getElementById("studyStartManual");
+      if (document.activeElement !== manual) manual.value = (options.includes(count) || count >= total) ? "" : String(count);
+      document.getElementById("studyStartNote").textContent = running
+        ? "Nowa sesja zastąpi trwającą — jej dotychczasowe odpowiedzi zostały już zapisane."
+        : (total <= 5 ? "W tej kategorii jest niewiele materiału — zostanie użyty cały." : "Wybór zapamiętuję osobno dla nauki i przypominajki.");
+    }
+
+    function spSetCount(n) {
+      spState.count = Math.max(1, Math.min(Number(n) || 1, spState.total));
+      spRenderCounts();
+    }
+
+    function spManual(value) {
+      const n = parseInt(value, 10);
+      if (!Number.isFinite(n) || n < 1) return;
+      spSetCount(n);
+    }
+
+    function closeStudyStart() {
+      if (!spModal) return;
+      spModal.classList.remove("active");
+      spModal.setAttribute("aria-hidden", "true");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    }
+
+    function resumeStudyStart() {
+      const { kind, mode } = spState;
+      closeStudyStart();
+      spDirect(kind, mode);
+    }
+
+    function confirmStudyStart() {
+      const { kind, mode, count, total } = spState;
+      const manual = document.getElementById("studyStartManual");
+      if (manual && manual.value) spManual(manual.value);
+      const finalCount = Math.max(1, Math.min(spState.count || count, total));
+      studyPick[kind][mode] = finalCount >= total ? 0 : finalCount;
+      try { localStorage.setItem(STUDY_PICK_KEY, JSON.stringify(studyPick)); } catch (_) {}
+      closeStudyStart();
+      // odrzuć trwającą sesję, żeby ruszyła nowa o wybranej wielkości
+      if (kind === "concepts") { currentStudyConceptSession = null; currentStudyConceptQuiz = null; }
+      else { clearTimeout(studyCorrectAutoNextTimer); currentStudySession = null; currentStudyQuiz = null; }
+      spDirect(kind, mode);
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && spModal && spModal.classList.contains("active")) { event.preventDefault(); closeStudyStart(); }
+    });
+
     /* ===== v61: zakładka Trening (log serii, historia, timer przerw) ===== */
     const trainingPlanList = document.getElementById("trainingPlanList");
     const PXT_PREF = "habit-pixel-rest-prefs", PXT_TIMER = "habit-pixel-rest-timer";
     let pxtDate = getDateKey(new Date()), pxtDayId = null, pxtTab = "log", pxtHistEx = "", pxtHistLimit = 30;
-    let pxtPrefs = { def: 90, auto: true };
+    let pxtPrefs = { def: 90, auto: true, rir: false, metrics: ["w"] };
     try { Object.assign(pxtPrefs, JSON.parse(localStorage.getItem(PXT_PREF)) || {}); } catch (_) {}
     let pxtT = null, pxtInt = null, pxtCtx = null, pxtSaveTimer = null;
     const pxtTitle = document.title;
@@ -15691,7 +16026,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const num = v => (v !== "" && v != null && isFinite(+v) && +v >= 0) ? +v : null;
       Object.keys(log).sort().forEach(k => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(log[k])) return;
-        const sets = log[k].slice(0, 40).map(s => ({ w: num(s && s.w), r: num(s && s.r), d: !!(s && s.d) }));
+        const sets = log[k].slice(0, 40).map(s => ({ w: num(s && s.w), r: num(s && s.r), rir: (v => (v != null && v <= 10 ? v : null))(num(s && s.rir)), d: !!(s && s.d) }));
         if (sets.length) out[k] = sets;
       });
       return out;
@@ -15716,10 +16051,15 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     const pxtShort = k => pxtParse(k).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
     const pxtFind = (dayId, exId) => { const day = training.days.find(d => d.id === dayId); const ex = day && day.exercises.find(e => e.id === exId); return ex ? { day, ex } : null; };
     const pxtLog = (ex, k) => ex.log[k] || (ex.log[k] = []);
-    const pxtEnsure = (arr, i) => { while (arr.length <= i) arr.push({ w: null, r: null, d: false }); return arr[i]; };
+    const pxtEnsure = (arr, i) => { while (arr.length <= i) arr.push({ w: null, r: null, rir: null, d: false }); return arr[i]; };
     const pxtRestOf = ex => parseRestSeconds(ex.rest) || pxtPrefs.def;
     const pxtSessionVol = arr => arr.reduce((a, s) => a + (s.w != null && s.r != null ? s.w * s.r : 0), 0);
     const pxtHasData = arr => arr.some(s => s.w != null || s.r != null);
+    const pxtRepsSum = arr => arr.reduce((a, s) => a + (s.r != null ? s.r : 0), 0);
+    const pxtVolText = arr => {
+      const v = pxtSessionVol(arr), r = pxtRepsSum(arr);
+      return [r ? `${Math.round(r)} powt.` : "", v ? `${Math.round(v).toLocaleString("pl-PL")} kg obj.` : ""].filter(Boolean).join(" · ");
+    };
 
     function pxtPrev(ex, k) {
       const ks = Object.keys(ex.log).filter(x => x < k && pxtHasData(ex.log[x])).sort();
@@ -15751,15 +16091,19 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const today = Math.max(0, ...sets.map(s => s.w || 0));
       const before = Math.max(0, ...Object.entries(ex.log).filter(([k]) => k < key).flatMap(([, a]) => a.map(s => s.w || 0)));
       const repsHint = /^\d+$/.test(ex.reps) ? ex.reps : "powt.";
+      const repsTarget = /^\d+$/.test(ex.reps) ? +ex.reps : null;
+      const showRir = pxtPrefs.rir || sets.some(x => x && x.rir != null);
       let html = "";
       for (let i = 0; i < rows; i++) {
-        const s = sets[i] || { w: null, r: null, d: false }, p = prev && prev.sets[i];
+        const s = sets[i] || { w: null, r: null, rir: null, d: false }, p = prev && prev.sets[i];
+        const diff = repsTarget != null && s.r != null && s.r !== repsTarget ? " diff" : "";
+        const rirRow = showRir ? `<div class="tr-rir" role="group" aria-label="RIR, seria ${i + 1}"><span>RIR</span>${[0, 1, 2, 3, 4].map(v => `<button type="button" class="${s.rir === v ? "on" : ""}" data-act="rir" data-v="${v}" aria-pressed="${s.rir === v}">${v === 4 ? "4+" : v}</button>`).join("")}</div>` : "";
         html += `<div class="tr-set${s.d ? " done" : ""}" data-i="${i}"><span class="tr-n">${i + 1}</span>
           <button class="tr-step" data-act="wstep" data-d="-2.5" aria-label="Minus 2,5 kg">−</button>
           <input class="tr-w" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="${p && p.w != null ? pxtFmt(p.w) : "kg"}" value="${pxtFmt(s.w)}" aria-label="Ciężar, seria ${i + 1}">
           <button class="tr-step" data-act="wstep" data-d="2.5" aria-label="Plus 2,5 kg">+</button>
-          <input class="tr-r" inputmode="numeric" autocomplete="off" placeholder="${p && p.r != null ? pxtFmt(p.r) : repsHint}" value="${pxtFmt(s.r)}" aria-label="Powtórzenia, seria ${i + 1}">
-          <button class="tr-ok" data-act="setdone" aria-pressed="${s.d}" aria-label="Seria wykonana">✓</button></div>`;
+          <input class="tr-r${diff}" inputmode="numeric" autocomplete="off" placeholder="${p && p.r != null ? pxtFmt(p.r) : repsHint}" value="${pxtFmt(s.r)}" aria-label="Powtórzenia, seria ${i + 1}">
+          <button class="tr-ok" data-act="setdone" aria-pressed="${s.d}" aria-label="Seria wykonana">✓</button>${rirRow}</div>`;
       }
       const prevTxt = prev ? prev.sets.filter(s => s.w != null || s.r != null).map(s => `${pxtFmt(s.w) || "?"}×${pxtFmt(s.r) || "?"}`).join(" · ") : "";
       return `<article class="tr-card${done ? " done" : ""}" data-day="${day.id}" data-ex="${ex.id}">
@@ -15773,7 +16117,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         <div class="tr-card-f"><button class="ghost small-btn" data-act="addset">+ Seria</button>
           ${prev ? '<button class="ghost small-btn" data-act="copyprev">↺ Jak ostatnio</button>' : ""}
           <button class="ghost small-btn" data-act="rest">⏱ ${pxtTime(rest)}</button>
-          <span class="tr-vol">${vol ? Math.round(vol).toLocaleString("pl-PL") + " kg obj." : ""}</span></div>
+          <button class="ghost small-btn tr-rirtoggle${showRir ? " on" : ""}" data-act="rirtoggle" aria-pressed="${showRir}" title="Pokaż / ukryj RIR (powtórzenia w zapasie)">RIR</button>
+          <span class="tr-vol">${pxtVolText(sets)}</span></div>
       </article>`;
     }
 
@@ -15803,6 +16148,86 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         : `<div class="empty-box">Ten dzień nie ma jeszcze ćwiczeń. Dodaj je w zakładce „Plan”.</div>`;
     }
 
+
+    /* ---------- Wykres progresu (kg / kg na 1 RIR / powtórzenia / objętość) ---------- */
+    const PXT_METRICS = [
+      { id: "w", label: "kg", unit: "kg", color: "#7c9cff" },
+      { id: "rir", label: "kg na 1 RIR", unit: "kg", color: "#ffd166" },
+      { id: "r", label: "Powtórzenia", unit: "powt.", color: "#53d6a2" },
+      { id: "vol", label: "Objętość", unit: "kg", color: "#f27b7b" }
+    ];
+    // Szacunek ciężaru dla 1 RIR (wzór Epleya) — tylko gdy zapisano ciężar, powtórzenia i RIR serii.
+    function pxtRir1(s) {
+      if (!s || s.w == null || s.r == null || s.rir == null || s.w <= 0 || s.r <= 0) return null;
+      return s.w * (1 + (s.r + s.rir) / 30) / (1 + (s.r + 1) / 30);
+    }
+    function pxtSeriesByDate(entries) {
+      const by = {}, max = (a, b) => (b == null ? a : (a == null || b > a ? b : a));
+      entries.forEach(e => {
+        const sets = e.sets.filter(s => s.w != null || s.r != null);
+        if (!sets.length) return;
+        const d = by[e.k] || (by[e.k] = { w: null, rir: null, r: null, vol: null });
+        sets.forEach(s => {
+          if (s.w != null && s.w > 0) d.w = max(d.w, s.w);
+          d.rir = max(d.rir, pxtRir1(s));
+          if (s.r != null) d.r = (d.r || 0) + s.r;
+          if (s.w != null && s.r != null) d.vol = (d.vol || 0) + s.w * s.r;
+        });
+      });
+      return by;
+    }
+    function pxtChartHtml(entries, W) {
+      if (!pxtHistEx) return `<div class="tr-h-chart"><div class="empty-box" style="margin:0">Wybierz ćwiczenie powyżej, aby zobaczyć wykres progresu.</div></div>`;
+      const by = pxtSeriesByDate(entries), keys = Object.keys(by).sort();
+      const sel = Array.isArray(pxtPrefs.metrics) && pxtPrefs.metrics.length ? pxtPrefs.metrics : ["w"];
+      const on = PXT_METRICS.filter(m => sel.includes(m.id));
+      const chips = PXT_METRICS.map(m => `<button type="button" class="tr-metric${on.includes(m) ? " on" : ""}" style="--mc:${m.color}" data-act="metric" data-m="${m.id}" aria-pressed="${on.includes(m)}"><i></i>${m.label}</button>`).join("");
+      const head = `<div class="tr-h-chart-h"><b>Progres: ${escapeHTML(pxtHistEx)}</b><span class="muted">Zaznacz kilka wartości, aby je porównać</span></div><div class="tr-metrics">${chips}</div>`;
+      if (!keys.length) return `<div class="tr-h-chart">${head}<div class="empty-box" style="margin:6px 0 0">Brak zapisanych serii dla tego ćwiczenia.</div></div>`;
+
+      const multi = on.length > 1, H = Math.round(Math.max(200, Math.min(320, W * 0.42)));
+      const L = multi ? 14 : 46, R = 14, T = 14, B = 28, pw = W - L - R, ph = H - T - B;
+      const t0 = pxtParse(keys[0]).getTime(), tspan = pxtParse(keys[keys.length - 1]).getTime() - t0;
+      const X = k => L + (tspan ? (pxtParse(k).getTime() - t0) / tspan : 0.5) * pw;
+      let grid = [0, 0.5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${(T + ph - f * ph).toFixed(1)}" y2="${(T + ph - f * ph).toFixed(1)}" stroke="var(--border)" stroke-width="1"/>`).join("");
+      let lines = "", legend = "", notes = [];
+
+      on.forEach(m => {
+        const pts = keys.filter(k => by[k][m.id] != null).map(k => ({ k, v: by[k][m.id] }));
+        if (!pts.length) {
+          notes.push(m.id === "rir"
+            ? "„kg na 1 RIR” wymaga serii z zapisanym RIR — włącz przycisk „RIR” na karcie ćwiczenia w zakładce Trening i zaznacz zapas powtórzeń."
+            : `${m.label}: brak danych dla tego ćwiczenia.`);
+          return;
+        }
+        const vals = pts.map(p => p.v), mn = Math.min(...vals), mx = Math.max(...vals);
+        let lo = mn, hi = mx;
+        if (hi === lo) { const pad = Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad; } else { const pad = (hi - lo) * 0.08; lo -= pad; hi += pad; }
+        if (mn >= 0) lo = Math.max(0, lo);
+        const Y = v => T + ph - ((v - lo) / (hi - lo)) * ph;
+        const xy = pts.map(p => [X(p.k), Y(p.v)]);
+        if (pts.length > 1) lines += `<polyline fill="none" stroke="${m.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>`;
+        lines += pts.map((p, i) => `<circle cx="${xy[i][0].toFixed(1)}" cy="${xy[i][1].toFixed(1)}" r="${pts.length > 40 ? 2.2 : 3.5}" fill="${m.color}"><title>${pxtShort(p.k)}: ${pxtFmt(p.v)} ${m.unit}</title></circle>`).join("");
+        if (!multi) {
+          lines += `<text x="${L - 6}" y="${T + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${pxtFmt(hi)}</text><text x="${L - 6}" y="${T + ph}" text-anchor="end" fill="var(--muted)" font-size="11">${pxtFmt(lo)}</text>`;
+        }
+        const first = pts[0].v, last = pts[pts.length - 1].v, delta = last - first;
+        const dTxt = pts.length > 1 ? ` <span>(${delta > 0 ? "+" : ""}${pxtFmt(delta) || "0"} ${m.unit})</span>` : " <span>(1 punkt — zapisz kolejny trening)</span>";
+        legend += `<span><i style="background:${m.color}"></i>${m.label}: <b>${pxtFmt(last)} ${m.unit}</b>${dTxt}</span>`;
+      });
+
+      if (!lines) return `<div class="tr-h-chart">${head}<div class="empty-box" style="margin:6px 0 0">${notes.map(escapeHTML).join("<br>") || "Brak danych do wykresu."}</div></div>`;
+      const xl = keys.length > 1
+        ? `<text x="${L}" y="${H - 8}" fill="var(--muted-2)" font-size="11">${pxtShort(keys[0])}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" fill="var(--muted-2)" font-size="11">${pxtShort(keys[keys.length - 1])}</text>`
+        : `<text x="${L + pw / 2}" y="${H - 8}" text-anchor="middle" fill="var(--muted-2)" font-size="11">${pxtShort(keys[0])}</text>`;
+      return `<div class="tr-h-chart">${head}
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres progresu ćwiczenia">${grid}${lines}${xl}</svg>
+        <div class="tr-h-legend">${legend}</div>
+        ${multi ? '<p class="tr-h-note">Przy porównaniu każda linia ma własną skalę (od minimum do maksimum swoich wartości) — liczy się kształt trendu; wartości są w legendzie i w dymkach punktów.</p>' : ""}
+        ${notes.map(n => `<p class="tr-h-note">${escapeHTML(n)}</p>`).join("")}
+      </div>`;
+    }
+
     /* ---------- Historia ---------- */
     function renderTrainingHistory() {
       const host = document.getElementById("pxtHist");
@@ -15818,19 +16243,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const dates = new Set(entries.map(e => e.k));
       let sets = 0, vol = 0, best = 0, bestKey = "";
       entries.forEach(e => e.sets.forEach(s => { if (s.w != null && s.r != null) { sets++; vol += s.w * s.r; } if (s.w != null && s.w > best) { best = s.w; bestKey = e.k; } }));
-      const pts = {};
-      entries.forEach(e => { const m = Math.max(0, ...e.sets.map(s => s.w || 0)); if (m > 0) pts[e.k] = Math.max(pts[e.k] || 0, m); });
-      const keys = Object.keys(pts).sort(), vals = keys.map(k => pts[k]);
-      let chart = "";
-      if (pxtHistEx && keys.length >= 2) {
-        const mn = Math.min(...vals), mx = Math.max(...vals), span = mx - mn || 1;
-        const P = vals.map((v, i) => [10 + i * 300 / (vals.length - 1), 90 - (v - mn) / span * 70]);
-        chart = `<div class="tr-h-chart"><div class="muted" style="margin-bottom:6px">Najcięższa seria w czasie (kg)</div>
-          <svg viewBox="0 0 320 110" role="img" aria-label="Wykres ciężaru"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${P.map(p => p.join(",")).join(" ")}"/>
-          ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--accent-2)"/>`).join("")}
-          <text x="10" y="106" fill="var(--muted-2)" font-size="11">${pxtShort(keys[0])}</text><text x="310" y="106" text-anchor="end" fill="var(--muted-2)" font-size="11">${pxtShort(keys[keys.length - 1])}</text>
-          <text x="10" y="12" fill="var(--muted)" font-size="11">${pxtFmt(mx)} kg</text></svg></div>`;
-      }
+      const chartW = Math.round(Math.min(900, Math.max(300, (host.clientWidth || 340) - 28)));
+      const chart = pxtChartHtml(entries, chartW);
       const shown = entries.slice(0, pxtHistLimit);
       host.innerHTML = `
         <label class="field-label">Ćwiczenie<select id="pxtHistSel"><option value="">Wszystkie ćwiczenia</option>${names.map(n => `<option${n === pxtHistEx ? " selected" : ""}>${escapeHTML(n)}</option>`).join("")}</select></label>
@@ -15841,7 +16255,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           <div class="stat-card"><span class="stat-label">Rekord</span><span class="stat-value">${best ? pxtFmt(best) + " kg" : "—"}</span><span class="stat-sub">${bestKey ? pxtShort(bestKey) : "brak zapisanych ciężarów"}</span></div>
         </div>${chart}
         ${shown.length ? shown.map(e => `<div class="tr-h-row"><div class="tr-h-date">${pxtShort(e.k)}<small>${pxtParse(e.k).toLocaleDateString("pl-PL", { weekday: "short" })}</small></div>
-          <div class="tr-h-body"><b>${escapeHTML(e.ex.name)}</b><div class="tr-h-sets">${pxtHasData(e.sets) ? e.sets.filter(s => s.w != null || s.r != null).map(s => `<span class="${s.d ? "ok" : ""}">${pxtFmt(s.w) || "?"} × ${pxtFmt(s.r) || "?"}</span>`).join("") : "<span class=\"ok\">wykonane</span>"}</div></div>
+          <div class="tr-h-body"><b>${escapeHTML(e.ex.name)}</b><div class="tr-h-sets">${pxtHasData(e.sets) ? e.sets.filter(s => s.w != null || s.r != null).map(s => `<span class="${s.d ? "ok" : ""}">${pxtFmt(s.w) || "?"} × ${pxtFmt(s.r) || "?"}${s.rir != null ? " · RIR " + s.rir : ""}</span>`).join("") : "<span class=\"ok\">wykonane</span>"}</div></div>
           <button class="ghost small-btn" data-act="open" data-date="${e.k}" data-id="${e.day.id}">Otwórz</button></div>`).join("") : `<div class="empty-box">Brak zapisanych treningów. Wpisz ciężary w zakładce „Trening”.</div>`}
         ${entries.length > shown.length ? '<div class="settings-row" style="margin-top:12px"><button class="ghost" data-act="more">Pokaż więcej</button></div>' : ""}`;
     }
@@ -15958,6 +16372,14 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         if (act === "reststart") return pxtStart(pxtPrefs.def, "Przerwa");
         if (act === "open") { pxtFlush(); pxtDate = b.dataset.date; pxtDayId = b.dataset.id; setTab("log"); rerender(); return window.scrollTo({ top: 0, behavior: "smooth" }); }
         if (act === "more") { pxtHistLimit += 30; return renderTrainingHistory(); }
+        if (act === "rirtoggle") { pxtPrefs.rir = !pxtPrefs.rir; try { localStorage.setItem(PXT_PREF, JSON.stringify(pxtPrefs)); } catch (_) {} return rerender(); }
+        if (act === "metric") {
+          const cur = Array.isArray(pxtPrefs.metrics) ? pxtPrefs.metrics.slice() : ["w"], m = b.dataset.m;
+          const next = cur.includes(m) ? cur.filter(x => x !== m) : cur.concat(m);
+          pxtPrefs.metrics = next.length ? next : cur;
+          try { localStorage.setItem(PXT_PREF, JSON.stringify(pxtPrefs)); } catch (_) {}
+          return renderTrainingHistory();
+        }
         const card = b.closest(".tr-card"); if (!card) return;
         const f = pxtFind(card.dataset.day, card.dataset.ex); if (!f) return;
         const { day, ex } = f, arr = pxtLog(ex, pxtDate), row = b.closest(".tr-set"), i = row ? +row.dataset.i : 0;
@@ -15987,6 +16409,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           const prev = pxtPrev(ex, pxtDate); if (!prev) return;
           prev.sets.forEach((p, k) => { const s = pxtEnsure(arr, k); if (s.w == null) s.w = p.w; if (s.r == null) s.r = p.r; });
           commit(day.id, ex.id, false);
+        } else if (act === "rir") {
+          const s = pxtEnsure(arr, i), v = +b.dataset.v; s.rir = s.rir === v ? null : v; commit(day.id, ex.id, false);
         } else if (act === "rest") {
           pxtStart(pxtRestOf(ex), ex.name);
         }
@@ -15999,8 +16423,12 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         if (!f) return;
         const arr = pxtLog(f.ex, pxtDate);
         pxtEnsure(arr, +row.dataset.i)[t.classList.contains("tr-w") ? "w" : "r"] = pxtNum(t.value);
-        const v = pxtSessionVol(arr), el = card.querySelector(".tr-vol");
-        if (el) el.textContent = v ? Math.round(v).toLocaleString("pl-PL") + " kg obj." : "";
+        const el = card.querySelector(".tr-vol");
+        if (el) el.textContent = pxtVolText(arr);
+        if (t.classList.contains("tr-r")) {
+          const tg = /^\d+$/.test(f.ex.reps) ? +f.ex.reps : null, rv = pxtNum(t.value);
+          t.classList.toggle("diff", tg != null && rv != null && rv !== tg);
+        }
         pxtSave();
       });
       view.addEventListener("change", e => {
