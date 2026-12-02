@@ -2,8 +2,10 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Habit Pixel v58 inteligentna przypominajka</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0c10" />
+  <meta name="color-scheme" content="dark" />
+  <title>Habit Pixel v65 · design</title>
 
   <style>
     :root {
@@ -4368,6 +4370,595 @@
       .mcq-overlay.active, .mcq-overlay.closing, .mcq-dialog, .mcq-overlay.closing .mcq-dialog { animation-duration: .01ms !important; }
       .mcq-progress > i { transition: none; }
     }
+
+    /* =====================================================================
+       v59: Quiz wyboru – wybór liczby pytań, przełącznik „Szybki quiz”,
+       ustawienia (3 karty), kolejność sekcji w Ustawieniach
+       ===================================================================== */
+    .mcq-counts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+    .mcq-count {
+      padding: 11px 4px; border-radius: 14px; background: rgba(17, 24, 39, 0.9); color: var(--text);
+      border: 1px solid var(--border); box-shadow: none; text-align: center; font-size: 16px; font-weight: 800;
+      min-width: 0;
+    }
+    .mcq-count.all { font-size: 12px; letter-spacing: .2px; }
+    .mcq-count.selected { border-color: var(--accent); background: rgba(93, 141, 255, 0.16); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .mcq-count:disabled { opacity: 0.32; cursor: not-allowed; filter: none; transform: none; }
+
+    .mcq-quick {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+      padding: 12px 14px; border-radius: 14px; text-align: left; font: inherit;
+      background: rgba(17, 24, 39, 0.9); color: var(--text); border: 1px solid var(--border); box-shadow: none;
+    }
+    .mcq-quick > span { display: grid; gap: 2px; min-width: 0; }
+    .mcq-quick b { font-size: 15px; }
+    .mcq-quick small { color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.35; }
+    .mcq-quick .mcq-switch {
+      position: relative; flex: none; width: 44px; height: 26px; border-radius: 99px;
+      background: rgba(148, 163, 184, 0.28); transition: background .15s ease;
+    }
+    .mcq-quick .mcq-switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+      background: #eef3ff; transition: transform .15s ease;
+    }
+    .mcq-quick[aria-checked="true"] { border-color: rgba(83, 214, 162, 0.44); background: rgba(83, 214, 162, 0.08); }
+    .mcq-quick[aria-checked="true"] .mcq-switch { background: #47c792; }
+    .mcq-quick[aria-checked="true"] .mcq-switch::after { transform: translateX(18px); }
+
+    @media (max-width: 420px) {
+      .mcq-counts { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .study-speed-settings-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+
+    /* Ustawienia: jedna kolumna – Drive tuż pod panelem sterowania, reset na samym dole */
+    #view-settings .settings-layout { grid-template-columns: minmax(0, 1fr); }
+
+    /* =====================================================================
+       v59 DESIGN – minimalizm, czytelność na telefonie i komputerze
+       Warstwa nadpisująca (ładowana na końcu): ten sam HTML i ten sam JS,
+       zmienia się tylko wygląd. Animacje: krótkie (<=200 ms), nie blokują
+       klikania i są wyłączane przy „ogranicz ruch” w systemie.
+       ===================================================================== */
+    :root {
+      --bg: #0a0c10;
+      --panel: #11141a;
+      --panel-soft: #161a22;
+      --panel-deep: #0d1015;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #e9edf5;
+      --muted: #8c96a8;
+      --muted-2: #667084;
+      --accent: #7c9cff;
+      --accent-2: #a9bcff;
+      --accent-deep: #5b7df0;
+      --ok: #4fd1a1;
+      --warn: #f0c36a;
+      --danger: #f27b7b;
+      --shadow: none;
+      --shadow-soft: none;
+      --radius: 16px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      --nav-h: 64px;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; line-height: 1.5; letter-spacing: -0.003em;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      background: var(--bg) !important;
+      padding: 0 16px calc(var(--nav-h) + var(--sab) + 32px) !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::selection { background: rgba(124, 156, 255, .35); }
+    h1, h2, h3, h4 { letter-spacing: -0.015em; }
+    p { margin-top: 0; }
+    canvas { max-width: 100%; }
+
+    /* ---------- NAGŁÓWEK: kompaktowy, na telefonie przewija się razem ze stroną ---------- */
+    header {
+      position: sticky !important; top: 0; left: auto; right: auto;
+      padding: calc(10px + var(--sat)) 0 10px !important;
+      margin: 0 -16px 8px; padding-left: 16px !important; padding-right: 16px !important;
+      background: rgba(10, 12, 16, 0.82) !important;
+      border-bottom: 1px solid var(--border) !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px);
+    }
+    .header-inner { max-width: 960px; grid-template-columns: 1fr auto !important; gap: 12px; }
+    .title-box h1 { font-size: 15px; letter-spacing: 3px; font-weight: 800; }
+    .title-box span { font-size: 12px; color: var(--muted-2); }
+    .top-metrics { grid-template-columns: repeat(4, auto) !important; gap: 6px; }
+    .top-chip {
+      min-width: 0 !important; padding: 5px 10px !important; border-radius: 10px !important;
+      background: var(--panel) !important; border: 1px solid var(--border) !important; box-shadow: none !important;
+    }
+    .top-chip span { font-size: 10px; margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-2); }
+    .top-chip b { font-size: 13px; font-weight: 700; }
+    .drive-status-chip, .drive-status-chip.connected, .drive-status-chip.syncing { box-shadow: none !important; transition: border-color .2s var(--ease), background .2s var(--ease); }
+    .drive-status-chip { background: rgba(242, 123, 123, .07) !important; border-color: rgba(242, 123, 123, .28) !important; }
+    .drive-status-chip span { color: var(--muted-2) !important; }
+    .drive-status-chip b { color: var(--danger) !important; }
+    .drive-status-chip.connected { background: rgba(79, 209, 161, .07) !important; border-color: rgba(79, 209, 161, .30) !important; }
+    .drive-status-chip.connected b { color: var(--ok) !important; }
+    .drive-status-chip.syncing { background: rgba(240, 195, 106, .07) !important; border-color: rgba(240, 195, 106, .30) !important; }
+    .drive-status-chip.syncing b { color: var(--warn) !important; }
+
+    /* ---------- KONTENER: bez „karty w karcie” ---------- */
+    .card {
+      max-width: 960px; padding: 8px 0 0 !important; border: 0 !important; border-radius: 0 !important;
+      background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+    .view.active { animation: v2ViewIn .2s var(--ease) both; }
+    @keyframes v2ViewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .section-head { margin-bottom: 16px; gap: 12px; }
+    .section-title { font-size: 26px; line-height: 1.15; margin: 0 0 6px; font-weight: 800; }
+    .muted, .info, .inline-note { color: var(--muted); }
+    .muted { font-size: 14px; line-height: 1.55; }
+    .date-pill, .dev-chip, .note-category-pill {
+      background: transparent !important; border: 1px solid var(--border) !important; color: var(--muted) !important; box-shadow: none !important;
+    }
+
+    /* ---------- POWIERZCHNIE: płaskie, bez poświat i gradientów ---------- */
+    .stat-card, .chart-box, .study-form, .study-quiz-launcher, .habit-card, .note-card, .note-form, .note-folder,
+    .study-word-card, .study-concept-card, .study-quiz-box, .study-review-panel, .weight-item, .weight-calendar,
+    .training-day-card, .exercise-row, .edit-box, .empty-box, .debt-card, .dev-card, .dev-pulse, .dev-micro,
+    .dev-today-item, .dev-trend-box, .development-panel, .development-chart-card, .development-compact-card,
+    .development-highlight-card, .today-plan-card, .mini-stat, .auto-learning-card, .concept-similarity-box,
+    .study-review-item, .habit-order-item, .quiz-question-card, .quiz-session-chip, .locked-folder-box,
+    .data-transfer-box, .debt-control-card, .study-speed-setting, .development-hero, .dev-debt-plate,
+    #view-settings .settings-hero, #view-settings .settings-hero-card, #view-settings .settings-box,
+    #view-settings .debt-control-card, #view-settings .data-transfer-box {
+      background: var(--panel) !important;
+      background-image: none !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+      border-radius: var(--radius) !important;
+    }
+    .stat-card::after, .development-hero::after, #view-settings .settings-hero::after, #view-settings .settings-box::before,
+    .dev-orbit, .dev-orbit::before, .dev-orbit::after { display: none !important; }
+    /* wewnętrzne kafelki jaśniejsze o pół tonu – hierarchia bez cieni */
+    .development-compact-card, .dev-micro, .dev-pulse, .dev-today-item, .mini-stat, .study-speed-setting,
+    .debt-control-card, .quiz-session-chip, .study-review-item, .habit-order-item, #view-settings .settings-hero-card,
+    #view-settings .debt-control-card, #view-settings .data-transfer-box, .data-transfer-box, .dev-debt-plate {
+      background: var(--panel-soft) !important;
+    }
+    .stat-card { padding: 14px 16px; min-height: 0; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted-2); }
+    .stat-value { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .stat-sub { color: var(--muted); font-size: 12px; }
+    .dashboard-grid { gap: 10px; }
+
+    /* delikatna reakcja na najechanie – tylko tam, gdzie jest myszka, nic nie przesuwa układu */
+    @media (hover: hover) {
+      .stat-card, .habit-card, .note-card, .study-word-card, .study-concept-card, .training-day-card, .weight-item {
+        transition: border-color .18s var(--ease), background-color .18s var(--ease);
+      }
+      .habit-card:hover, .note-card:hover, .study-word-card:hover, .study-concept-card:hover, .training-day-card:hover, .weight-item:hover {
+        border-color: var(--border-strong) !important;
+      }
+    }
+
+    /* ---------- PRZYCISKI ---------- */
+    button {
+      background: var(--text); color: #0a0c10; border: 1px solid transparent; border-radius: 12px;
+      padding: 11px 16px; min-height: 44px; font: inherit; font-weight: 700; font-size: 14px; letter-spacing: 0;
+      box-shadow: none !important; -webkit-appearance: none; appearance: none; touch-action: manipulation;
+      transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .12s var(--ease), opacity .15s var(--ease);
+    }
+    button:not(:disabled):hover { filter: none !important; transform: none; background: #fff; }
+    button:active { transform: scale(.975) !important; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    button:disabled, button:disabled:hover { opacity: .45; filter: none !important; cursor: not-allowed; }
+    button:disabled:not(.ghost):not(.danger):not(.mcq-count):not(.mcq-option):not(.mcq-level):not(.mcq-quick):not(.footer-btn):not(.mcq-close):not(.modal-close):not(.study-skull-review-button) {
+      background: var(--panel-soft); color: var(--muted); border-color: var(--border);
+    }
+    .ghost, button.ghost {
+      background: transparent !important; color: var(--text) !important; border: 1px solid var(--border-strong) !important;
+    }
+    .ghost:hover, button.ghost:hover { background: rgba(255, 255, 255, .06) !important; }
+    .danger, button.danger {
+      background: rgba(242, 123, 123, .12) !important; color: #ff9d9d !important; border: 1px solid rgba(242, 123, 123, .32) !important;
+    }
+    .danger:hover, button.danger:hover { background: rgba(242, 123, 123, .2) !important; }
+    .settings-row, .quick-actions-row, .study-quiz-actions { gap: 8px; }
+    .study-quiz-actions button { flex: 1 1 150px; }
+    .study-quiz-actions .study-skull-review-button {
+      flex: 0 0 48px !important; width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 12px;
+      background: transparent !important; border: 1px solid var(--border-strong) !important; color: var(--text) !important;
+    }
+
+    /* ---------- POLA FORMULARZY ---------- */
+    input, select, textarea {
+      font: inherit; font-size: 16px; /* 16px: iOS nie przybliża strony po kliknięciu w pole */
+      color: var(--text); background: var(--panel-deep) !important; border: 1px solid var(--border-strong) !important;
+      border-radius: 12px !important; min-height: 44px; padding: 10px 12px; box-shadow: none !important;
+      transition: border-color .15s var(--ease), background-color .15s var(--ease);
+    }
+    textarea { min-height: 96px; line-height: 1.5; }
+    input::placeholder, textarea::placeholder { color: var(--muted-2); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; outline: none; background: #0f1218 !important; }
+    .field-label { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; gap: 6px; }
+
+    /* ---------- ZAKŁADKI SŁÓWKA / POJĘCIA ---------- */
+    .study-tab-switch { background: var(--panel) !important; border: 1px solid var(--border) !important; padding: 3px; border-radius: 12px; box-shadow: none !important; }
+    .study-tab-button { background: transparent !important; color: var(--muted) !important; border: 0 !important; border-radius: 9px !important; min-height: 38px; }
+    .study-tab-button.active { background: var(--panel-soft) !important; color: var(--text) !important; box-shadow: inset 0 0 0 1px var(--border-strong) !important; }
+    .study-tab-panel.active { animation: v2ViewIn .18s var(--ease) both; }
+
+    /* ---------- NAWIGACJA DOLNA ---------- */
+    footer {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 !important;
+      background: rgba(10, 12, 16, .9) !important; border-top: 1px solid var(--border) !important; box-shadow: none !important;
+      -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px);
+      padding-bottom: var(--sab) !important;
+    }
+    .footer-inner { max-width: 960px; gap: 2px !important; padding: 6px 8px; }
+    .footer-btn, .footer-btn.main {
+      position: relative; min-height: 52px; padding: 7px 2px !important; gap: 3px !important; border: 0 !important; border-radius: 12px !important;
+      background: transparent !important; color: var(--muted-2) !important; transform: none !important; font-size: 11px; font-weight: 600;
+      transition: color .18s var(--ease), background-color .18s var(--ease);
+    }
+    .footer-btn span:first-child { font-size: 18px; line-height: 1; transition: transform .2s var(--ease); }
+    .footer-btn:hover { background: rgba(255, 255, 255, .05) !important; color: var(--text) !important; }
+    .footer-btn:active { transform: scale(.96) !important; }
+    .footer-btn.active, .footer-btn.main.active { background: transparent !important; color: var(--accent-2) !important; box-shadow: none !important; }
+    .footer-btn.active::before {
+      content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 0 0 3px 3px; background: var(--accent);
+      animation: v2NavDot .22s var(--ease) both;
+    }
+    .footer-btn.active span:first-child { transform: translateY(-1px) scale(1.08); }
+    @keyframes v2NavDot { from { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: none; } }
+    .footer-btn.main:not(.active) { color: var(--muted-2) !important; }
+
+    /* komputer: nawigacja jako pływająca „pigułka” na środku dołu */
+    @media (min-width: 900px) {
+      body { padding-bottom: 120px !important; }
+      footer { background: transparent !important; border-top: 0 !important; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; padding-bottom: calc(14px + var(--sab)) !important; }
+      .footer-inner {
+        pointer-events: auto; width: max-content; max-width: calc(100% - 32px); margin: 0 auto; padding: 5px; gap: 2px !important;
+        display: flex !important; background: rgba(17, 20, 26, .92); border: 1px solid var(--border-strong); border-radius: 18px;
+        -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      }
+      .footer-btn, .footer-btn.main { flex-direction: row; min-height: 40px; padding: 8px 14px !important; gap: 8px !important; font-size: 13px; }
+      .footer-btn span:first-child { font-size: 15px; }
+      .footer-btn.active, .footer-btn.main.active { background: var(--panel-soft) !important; box-shadow: inset 0 0 0 1px var(--border-strong) !important; }
+      .footer-btn.active::before { display: none; }
+    }
+
+    /* ---------- MODALE (nauka turami, quiz pojęć itd.) ---------- */
+    .modal-backdrop { background: rgba(5, 6, 9, .72) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .modal-card {
+      background: var(--panel) !important; background-image: none !important; border: 1px solid var(--border-strong) !important;
+      border-radius: 20px !important; box-shadow: 0 24px 64px rgba(0, 0, 0, .5) !important;
+    }
+    .modal-close, .modal-end-session { box-shadow: none !important; }
+    .modal-title { font-size: 20px; }
+    .quiz-big-word { letter-spacing: -0.02em; }
+
+    /* ---------- QUIZ WYBORU: na telefonie dolny panel, na komputerze okno ---------- */
+    .mcq-overlay { background: rgba(5, 6, 9, .74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .mcq-dialog {
+      background: var(--panel); border: 1px solid var(--border-strong); border-radius: 22px; box-shadow: 0 24px 64px rgba(0, 0, 0, .5);
+      padding: 20px; animation: v2Pop .22s var(--ease) both;
+    }
+    .mcq-overlay.closing .mcq-dialog { animation: v2PopOut .16s ease-in both; }
+    @keyframes v2Pop { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes v2PopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }
+    @keyframes v2Sheet { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+    .mcq-title { font-size: 20px; }
+    .mcq-close { background: transparent; border: 1px solid var(--border-strong); border-radius: 12px; color: var(--muted); }
+    .mcq-close:hover { background: rgba(255, 255, 255, .06); color: var(--text); }
+    .mcq-stat { background: var(--panel-soft); border: 1px solid var(--border); border-radius: 12px; }
+    .mcq-stat b { font-size: 17px; }
+    .mcq-label { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted-2); font-weight: 700; }
+    .mcq-level, .mcq-count, .mcq-quick, .mcq-option {
+      background: transparent; color: var(--text); border: 1px solid var(--border-strong); border-radius: 12px;
+      transition: border-color .15s var(--ease), background-color .15s var(--ease), opacity .15s var(--ease), transform .1s var(--ease);
+    }
+    .mcq-level:hover, .mcq-count:hover:not(:disabled), .mcq-quick:hover, .mcq-option:hover:not(:disabled) { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .3); }
+    .mcq-level.selected, .mcq-count.selected { background: rgba(124, 156, 255, .13); border-color: var(--accent); box-shadow: none; color: #fff; }
+    .mcq-level b { font-size: 20px; }
+    .mcq-level span { color: var(--muted); }
+    .mcq-count { min-height: 46px; }
+    .mcq-count:disabled, .mcq-count:disabled:hover { background: transparent; border-color: var(--border); opacity: .3; }
+    .mcq-option:disabled { cursor: default; }
+    .mcq-option.dim { opacity: .4; }
+    .mcq-quick[aria-checked="true"] { background: rgba(79, 209, 161, .08); border-color: rgba(79, 209, 161, .4); }
+    .mcq-progress { height: 4px; background: rgba(255, 255, 255, .08); }
+    .mcq-progress > i { background: var(--accent); transition: width .25s var(--ease); }
+    .mcq-prompt { letter-spacing: -0.025em; }
+    .mcq-option { min-height: 54px; font-size: 15px; }
+    .mcq-option:active:not(:disabled) { transform: scale(.985); }
+    .mcq-option.correct { background: rgba(79, 209, 161, .14); border-color: var(--ok); color: #e6fbf3; animation: v2Correct .22s var(--ease); }
+    .mcq-option.incorrect { background: rgba(242, 123, 123, .13); border-color: var(--danger); color: #ffe6e6; animation: v2Wrong .26s var(--ease); }
+    @keyframes v2Correct { 0% { transform: scale(.985); } 60% { transform: scale(1.012); } 100% { transform: scale(1); } }
+    @keyframes v2Wrong { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    .mcq-feedback { border-radius: 12px; font-weight: 700; font-size: 14px; }
+    .mcq-ring span { background: var(--panel); }
+    .mcq-mistake { background: var(--panel-soft); border-radius: 12px; }
+
+    /* ---------- USTAWIENIA: płasko, bez poświat ---------- */
+    #view-settings .settings-shell { gap: 12px; margin-top: 0; }
+    #view-settings .settings-hero { padding: 22px; gap: 16px; }
+    #view-settings .settings-hero-title { font-size: 28px; letter-spacing: -0.03em; }
+    #view-settings .settings-hero-text { font-size: 14px; max-width: 56ch; }
+    #view-settings .settings-kicker { background: transparent !important; border: 0 !important; padding: 0 !important; color: var(--accent-2) !important; font-size: 11px; letter-spacing: .12em; }
+    #view-settings .settings-box-inner { padding: 20px; gap: 16px; }
+    #view-settings .settings-box h3 { font-size: 18px; }
+    #view-settings .settings-icon { background: var(--panel-soft) !important; border: 1px solid var(--border) !important; box-shadow: none !important; border-radius: 12px; }
+    #view-settings .settings-mini-note { background: var(--panel-soft); border: 1px solid var(--border); border-radius: 12px; }
+    #view-settings .settings-hero-card span { background: transparent !important; border: 0 !important; width: auto; height: auto; justify-content: flex-start; }
+    #view-settings .settings-box.drive-settings, #view-settings .settings-box.export-settings { border-color: var(--border) !important; }
+    #view-settings .settings-box.danger-settings { border-color: rgba(242, 123, 123, .25) !important; background: rgba(242, 123, 123, .035) !important; }
+    #view-settings .settings-danger-actions { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .study-speed-setting.active { background: rgba(79, 209, 161, .07) !important; border-color: rgba(79, 209, 161, .35) !important; }
+    .study-speed-toggle.enabled { background: rgba(79, 209, 161, .16) !important; color: #7fe3bd !important; border: 1px solid rgba(79, 209, 161, .4) !important; }
+    .study-speed-toggle { width: 100%; }
+
+    #view-settings .settings-box.danger-settings .settings-kicker { color: var(--danger) !important; }
+    input[type="file"]::file-selector-button {
+      font: inherit; font-weight: 700; font-size: 13px; color: var(--text); background: transparent; border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 8px 12px; margin-right: 12px; cursor: pointer; transition: background-color .15s var(--ease);
+    }
+    input[type="file"]::file-selector-button:hover { background: rgba(255, 255, 255, .06); }
+
+    /* siatka roku w Rytmie przewija się wewnątrz karty, zamiast rozpychać całą stronę (tablet ~768 px) */
+    .habits-list, .habits-list > *, .habit-card, .habit-card > * { min-width: 0; max-width: 100%; }
+    .habit-card .grid { max-width: 100%; }
+
+    /* ---------- DRUGORZĘDNE ELEMENTY ---------- */
+    .progress-meter, .bar-track, .similarity-meter { background: rgba(255, 255, 255, .08) !important; }
+    .progress-fill, .bar-fill, .similarity-meter-fill { background: var(--accent) !important; box-shadow: none !important; transition: width .3s var(--ease); }
+    .study-word-status, .muscle-tag, .study-concept-topic-pill, .note-folder-count { box-shadow: none !important; }
+    hr { border: 0; border-top: 1px solid var(--border); }
+
+    /* ---------- TELEFON ---------- */
+    @media (max-width: 860px) {
+      body { padding-top: 0 !important; }
+      /* nagłówek przewija się ze stroną – odzyskujemy ~100 px ekranu */
+      header { position: static !important; background: transparent !important; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0 !important; padding-bottom: 4px !important; }
+      .header-inner { grid-template-columns: 1fr !important; gap: 10px; }
+      .title-box { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .title-box span { text-align: right; }
+      .top-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      .top-chip { padding: 6px 8px !important; }
+      .top-chip span { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+    @media (max-width: 600px) {
+      body { padding-left: 12px !important; padding-right: 12px !important; }
+      header { margin: 0 -12px; padding-left: 12px !important; padding-right: 12px !important; }
+      .section-title { font-size: 24px; }
+      .stat-value { font-size: 22px; }
+      .stat-card { padding: 12px 14px; }
+      .dashboard-grid { gap: 8px; }
+      #view-settings .settings-hero { padding: 18px; }
+      #view-settings .settings-hero-title { font-size: 24px; }
+      #view-settings .settings-box-inner { padding: 16px; }
+      #view-settings .settings-hero-grid { display: none; } /* skróty w panelu to dubel – oszczędzamy ekran */
+      .study-quiz-actions button { flex: 1 1 100%; }
+      .study-quiz-actions .study-skull-review-button { flex: 0 0 48px !important; }
+      .settings-row button { flex: 1 1 auto !important; }
+      /* quiz jako dolny panel – wygodnie kciukiem, nic nie ucina */
+      .mcq-overlay { padding: 0 !important; align-items: flex-end; }
+      .mcq-dialog {
+        width: 100%; margin: 0; border-radius: 22px 22px 0 0; border-bottom: 0;
+        padding: 16px 16px calc(16px + var(--sab));
+        max-height: 94vh; max-height: 94dvh; animation: v2Sheet .24s var(--ease) both;
+      }
+      .mcq-overlay.closing .mcq-dialog { animation: v2PopOut .16s ease-in both; }
+      .mcq-dialog::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .18); margin: -4px auto 12px; }
+      .mcq-title { font-size: 18px; }
+      .mcq-option { min-height: 52px; }
+      .mcq-prompt { font-size: clamp(24px, 7.2vw, 32px); }
+      .modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+      .modal-card { border-radius: 22px 22px 0 0 !important; max-height: 94vh; max-height: 94dvh; width: 100% !important; margin: 0 !important; padding-bottom: calc(16px + var(--sab)) !important; }
+    }
+    @media (max-width: 380px) {
+      .top-chip b { font-size: 12px; }
+      .footer-btn, .footer-btn.main { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+
+    /* ===== v60: warstwa ulepszeń (animacje, mikrointerakcje, ergonomia) ===== */
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body, button, input, textarea, select { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    .top-chip b, .dev-pulse b, .section-title, .date-pill { font-variant-numeric: tabular-nums; }
+    ::selection { background: rgba(93, 141, 255, 0.35); }
+    * { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.28) transparent; }
+
+    /* Pasek postępu przewijania w nagłówku */
+    header::after {
+      content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transform-origin: left center; transform: scaleX(var(--px-scroll, 0)); opacity: .85;
+    }
+
+    /* Wejście zawartości widoku: delikatne, kaskadowe */
+    @keyframes pxRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .view.active > *:nth-child(-n+7) { animation: pxRise .42s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .view.active > *:nth-child(2) { animation-delay: .04s; }
+    .view.active > *:nth-child(3) { animation-delay: .08s; }
+    .view.active > *:nth-child(4) { animation-delay: .12s; }
+    .view.active > *:nth-child(5) { animation-delay: .16s; }
+    .view.active > *:nth-child(6) { animation-delay: .20s; }
+    .view.active > *:nth-child(7) { animation-delay: .24s; }
+
+    /* Dotyk / klik: czytelna reakcja przycisków */
+    button { transition: transform .14s cubic-bezier(.2, .7, .2, 1), filter .14s ease, border-color .14s ease, box-shadow .14s ease; }
+    button:active:not(:disabled) { transform: scale(.965); }
+    .footer-btn { transition: transform .16s cubic-bezier(.2, .7, .2, 1), background .2s ease, color .2s ease, border-color .2s ease; }
+    .footer-btn.active { transform: translateY(-2px); }
+    :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 10px; }
+
+    @media (hover: hover) {
+      .top-chip, .dev-pulse { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .top-chip:hover, .dev-pulse:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    }
+
+    /* „Pop” przy zmianie wartości w licznikach */
+    @keyframes pxPop { 0% { transform: scale(1); } 35% { transform: scale(1.14); color: var(--accent-2); } 100% { transform: scale(1); } }
+    .px-pop { display: inline-block; animation: pxPop .5s cubic-bezier(.2, .7, .2, 1); }
+    .top-chip b.px-pop { display: block; transform-origin: left center; }
+
+    /* Pikselowe konfetti po domknięciu wszystkich celów dnia */
+    .px-burst { position: fixed; z-index: 60; width: 7px; height: 7px; pointer-events: none; border-radius: 2px;
+      animation: pxBurst .95s cubic-bezier(.15, .8, .3, 1) forwards; }
+    @keyframes pxBurst { from { opacity: 1; transform: translate(0, 0) scale(1); }
+      to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.4); } }
+
+    /* Przycisk „Do góry” */
+    .px-top { position: fixed; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 9;
+      width: 42px; height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 18px;
+      background: rgba(17, 24, 39, .92); color: var(--text); border: 1px solid var(--border-strong);
+      opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; }
+    .px-top.show { opacity: 1; transform: none; pointer-events: auto; }
+    .px-top.show:active { transform: scale(.92); }
+
+    /* Mobile: wygodniejsze cele dotykowe, bez zoomu iOS w polach */
+    @media (max-width: 600px) {
+      input, textarea, select { font-size: 16px; }
+      .card { padding: 16px; }
+    }
+    /* Duże ekrany: więcej oddechu */
+    @media (min-width: 1280px) { body { padding-left: 32px; padding-right: 32px; } .card { padding: 28px; } }
+
+    /* ===== v61: zakładka Trening ===== */
+    .tr-tabs { display: flex; gap: 6px; padding: 4px; margin: 18px 0 14px; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 16px; }
+    .tr-tab { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 11px 8px; border-radius: 12px; }
+    .tr-tab.on { background: linear-gradient(180deg, #eef3ff, #cddcff); color: #05070c; }
+    .tr-bar { display: grid; gap: 10px; margin-bottom: 14px; }
+    .tr-date { display: flex; align-items: center; gap: 8px; }
+    .tr-date > button { padding: 11px 14px; }
+    .tr-datebox { position: relative; flex: 1; text-align: center; padding: 11px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-soft); font-weight: 800; text-transform: capitalize; }
+    .tr-datebox input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+    .tr-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .tr-chips::-webkit-scrollbar { display: none; }
+    .tr-chip { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; padding: 9px 13px; border-radius: 999px; background: var(--panel-soft); color: var(--text); border: 1px solid var(--border); box-shadow: none; font-weight: 700; }
+    .tr-chip small { color: var(--muted-2); font-weight: 700; }
+    .tr-chip.on { border-color: var(--accent); background: rgba(93, 141, 255, .18); }
+    .tr-restbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px dashed var(--border-strong); border-radius: 16px; color: var(--muted); font-size: 13px; }
+    .tr-restbar .tr-chip { padding: 6px 11px; font-size: 13px; }
+    .tr-switch { margin-left: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .tr-list { display: grid; gap: 14px; }
+    .tr-card { padding: 14px; border-radius: 20px; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(17, 24, 39, .9), rgba(8, 11, 18, .9)); transition: border-color .2s ease; }
+    .tr-card.done { border-color: rgba(83, 214, 162, .5); }
+    .tr-card-h { display: flex; align-items: center; gap: 12px; }
+    .tr-card-h h4 { margin: 0; font-size: 17px; }
+    .tr-meta, .tr-prev, .tr-note { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+    .tr-prev { color: var(--accent-2); }
+    .tr-check, .tr-ok { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted-2); border: 2px solid var(--border-strong); box-shadow: none; font-size: 18px; }
+    .tr-card.done .tr-check, .tr-set.done .tr-ok { background: var(--ok); border-color: var(--ok); color: #04150d; }
+    .tr-pr { margin-left: auto; padding: 4px 9px; border-radius: 999px; background: rgba(255, 209, 102, .16); color: var(--warn); font-weight: 800; font-size: 12px; }
+    .tr-sets { display: grid; gap: 8px; margin: 12px 0; }
+    .tr-set { display: grid; grid-template-columns: 22px 38px minmax(0, 1fr) 38px 74px 46px; gap: 6px; align-items: center; }
+    .tr-set.done input { border-color: rgba(83, 214, 162, .5); }
+    .tr-n { color: var(--muted-2); font-weight: 800; text-align: center; }
+    .tr-step { width: 38px; height: 44px; padding: 0; border-radius: 12px; background: var(--panel-soft); color: var(--text); border: 1px solid var(--border); box-shadow: none; font-size: 18px; }
+    .tr-set input { width: 100%; min-width: 0; height: 44px; text-align: center; font-size: 17px; font-weight: 800; }
+    .tr-card-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tr-vol { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+    .tr-h-sum { margin-bottom: 14px; }
+    .tr-h-chart { padding: 12px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--panel-deep); }
+    .tr-h-chart svg { width: 100%; height: auto; display: block; }
+    .tr-h-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .tr-h-date { flex: 0 0 52px; font-weight: 800; line-height: 1.2; }
+    .tr-h-date small { display: block; color: var(--muted-2); font-weight: 600; }
+    .tr-h-body { flex: 1; min-width: 0; }
+    .tr-h-sets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tr-h-sets span { padding: 3px 8px; border-radius: 8px; background: var(--panel-soft); border: 1px solid var(--border); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .tr-h-sets span.ok { border-color: rgba(83, 214, 162, .45); }
+
+    /* Okienko timera przerwy (u góry, pod nagłówkiem) */
+    .px-rest { position: fixed; z-index: 12; left: 50%; top: calc(var(--px-hdr, 84px) + 8px); width: min(560px, calc(100% - 24px)); transform: translateX(-50%);
+      padding: 12px 14px 14px; border-radius: 20px; background: rgba(13, 17, 26, .96); border: 1px solid var(--accent); box-shadow: var(--shadow); backdrop-filter: blur(16px); animation: pxRestIn .28s cubic-bezier(.2, .7, .2, 1); }
+    .px-rest[hidden] { display: none; }
+    @keyframes pxRestIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .px-rest-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .px-rest small { display: block; color: var(--muted); font-size: 12px; }
+    .px-rest-time { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 1px; line-height: 1.05; }
+    .px-rest-btns { display: flex; gap: 6px; }
+    .px-rest-btns button { padding: 9px 12px; font-size: 13px; }
+    .px-rest-track { height: 5px; margin-top: 10px; border-radius: 99px; background: var(--panel-soft); overflow: hidden; }
+    .px-rest-track i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); transform-origin: left; transition: transform .25s linear; }
+    .px-rest.over { border-color: var(--ok); animation: pxRestIn .28s ease, pxRestFlash 1s ease 3; }
+    .px-rest.over .px-rest-time { color: var(--ok); }
+    @keyframes pxRestFlash { 50% { box-shadow: 0 0 0 6px rgba(83, 214, 162, .28); } }
+    @media (max-width: 420px) { .tr-set { grid-template-columns: 18px 34px minmax(0, 1fr) 34px 62px 44px; gap: 5px; } .tr-step { width: 34px; } .px-rest-time { font-size: 30px; } }
+
+    /* ===== v62: Nauka (podzakładki, karty), quizy, wykres wagi ===== */
+    [hidden] { display: none !important; }
+    .sx-tabs { display: flex; gap: 6px; padding: 4px; margin: 4px 0 16px; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 16px; }
+    .sx-tab { flex: 1; background: transparent; color: var(--muted); box-shadow: none; padding: 11px 8px; border-radius: 12px; }
+    .sx-tab.on { background: linear-gradient(180deg, #eef3ff, #cddcff); color: #05070c; }
+    #view-study[data-sx="learn"] [data-pane]:not([data-pane="learn"]),
+    #view-study[data-sx="list"] [data-pane]:not([data-pane="list"]),
+    #view-study[data-sx="add"] [data-pane]:not([data-pane="add"]) { display: none !important; }
+    .sx-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 4px 0 16px; }
+    .sx-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(17, 24, 39, .9), rgba(8, 11, 18, .9)); }
+    .sx-card.learn { border-color: rgba(255, 209, 102, .38); }
+    .sx-card.review { border-color: rgba(83, 214, 162, .38); }
+    .sx-card.quiz { border-color: rgba(93, 141, 255, .45); }
+    .sx-card h4 { margin: 0; font-size: 17px; }
+    .sx-card .sx-count { font-size: 36px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .sx-card p { margin: 0; flex: 1; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .sx-card button { width: 100%; min-height: 48px; }
+    .sx-search { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .sx-search input { flex: 1; min-width: 0; height: 46px; }
+    .sx-hint { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+    @media (max-width: 600px) { .sx-card { display: grid; grid-template-columns: 1fr auto; align-items: center; } .sx-card p, .sx-card button { grid-column: 1 / -1; } }
+
+    /* Quizy: większe, czytelniejsze elementy dotykowe */
+    #studyQuizPrompt, #studyConceptQuizPrompt { font-size: clamp(20px, 5.2vw, 26px); font-weight: 800; line-height: 1.3; color: var(--text); text-align: center; padding: 6px 0; }
+    #studyQuizAnswerInput { height: 54px; font-size: 18px; text-align: center; }
+    #studyConceptQuizAnswerInput { min-height: 120px; font-size: 16px; }
+    .quiz-control-row button, .concept-answer-tools button, .mcq-actions button { min-height: 48px; }
+    .mcq-option { min-height: 54px; }
+
+    /* Waga: własny zakres wykresu */
+    .weight-custom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0 0 14px; padding: 12px; border: 1px dashed var(--border-strong); border-radius: 16px; }
+    .weight-custom .field-label { flex: 1 1 140px; }
+    .weight-quick { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
+
+    /* ===== v64: wysuwana lista kategorii w Nauce ===== */
+    .sx-dd { position: relative; }
+    .sx-dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 12px 14px; border-radius: 14px;
+      background: var(--panel-soft); color: var(--text); border: 1px solid var(--border); box-shadow: none; font-size: 15px; font-weight: 700; text-align: left; }
+    .sx-dd-btn:hover { border-color: var(--border-strong); }
+    .sx-dd.open .sx-dd-btn { border-color: var(--accent); }
+    .sx-dd.empty .sx-dd-btn { color: var(--muted); }
+    .sx-dd-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sx-dd-btn svg { flex: 0 0 auto; color: var(--muted); transition: transform .24s cubic-bezier(.2, .7, .2, 1); }
+    .sx-dd.open .sx-dd-btn svg { transform: rotate(180deg); }
+    .sx-dd-menu { position: fixed; z-index: 70; box-sizing: border-box; overflow-y: auto; padding: 6px; border-radius: 16px;
+      background: rgba(13, 17, 26, .97); border: 1px solid var(--border-strong); box-shadow: var(--shadow); backdrop-filter: blur(14px);
+      opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px) scale(.98); transform-origin: top center;
+      transition: opacity .16s ease, transform .2s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .2s; }
+    .sx-dd-menu.up { transform: translateY(6px) scale(.98); transform-origin: bottom center; }
+    .sx-dd-menu.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+    .sx-dd-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 10px; cursor: pointer; color: var(--muted); font-weight: 600; transition: background .12s ease, color .12s ease; }
+    .sx-dd-opt:hover, .sx-dd-opt.kb { background: rgba(93, 141, 255, .13); color: var(--text); }
+    .sx-dd-opt.sel { color: var(--text); }
+    .sx-dd-opt.sel::after { content: ""; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(93, 141, 255, .22); }
+    .sx-dd-empty { padding: 12px; color: var(--muted); font-size: 13px; }
+    @keyframes sxDdItem { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .sx-dd-menu.open .sx-dd-opt { animation: sxDdItem .22s ease backwards; }
+    .sx-dd-menu.open .sx-dd-opt:nth-child(2) { animation-delay: .02s; }
+    .sx-dd-menu.open .sx-dd-opt:nth-child(3) { animation-delay: .04s; }
+    .sx-dd-menu.open .sx-dd-opt:nth-child(4) { animation-delay: .06s; }
+    .sx-dd-menu.open .sx-dd-opt:nth-child(5) { animation-delay: .08s; }
+    .sx-dd-menu.open .sx-dd-opt:nth-child(n+6) { animation-delay: .10s; }
 </style>
 </head>
 
@@ -4382,22 +4973,22 @@
 
       <div class="top-metrics">
         <div class="top-chip">
-          <span>Wykonane dzisiaj</span>
+          <span>Dziś</span>
           <b id="topDoneToday">0/0</b>
         </div>
 
         <div class="top-chip">
-          <span>Najlepsza seria</span>
+          <span>Seria</span>
           <b id="topBestStreak">0 dni</b>
         </div>
 
         <div class="top-chip">
-          <span>Ostatnia waga</span>
+          <span>Waga</span>
           <b id="topLastWeight">Brak</b>
         </div>
 
         <div class="top-chip drive-status-chip" id="driveHeaderChip" onclick="connectGoogleDrive()" title="Kliknij, aby połączyć Google Drive">
-          <span>Google Drive</span>
+          <span>Drive</span>
           <b id="driveHeaderStatus">Nie</b>
         </div>
       </div>
@@ -4469,7 +5060,13 @@
         </div>
       </div>
 
-      <div class="dashboard-grid">
+      <div class="sx-tabs" role="tablist">
+        <button class="sx-tab on" data-sx="learn" role="tab">Nauka</button>
+        <button class="sx-tab" data-sx="list" role="tab">Lista</button>
+        <button class="sx-tab" data-sx="add" role="tab">Dodaj</button>
+      </div>
+
+      <div class="dashboard-grid" data-pane="learn">
         <div class="stat-card">
           <span class="stat-label" id="studyCategoriesStatLabel">Kategorie słówek</span>
           <span class="stat-value" id="studyLanguagesStat">0</span>
@@ -4495,7 +5092,7 @@
         </div>
       </div>
 
-      <div class="chart-box study-progress-box" id="studyWordsProgressBox">
+      <div class="chart-box study-progress-box" id="studyWordsProgressBox" data-pane="learn">
         <canvas id="studyProgressChart"></canvas>
         <div class="study-progress-legend">
           <span><i class="study-progress-dot" style="background: #eef3ff;"></i> wszystkie elementy</span>
@@ -4505,7 +5102,7 @@
         <p class="info" id="studyProgressInfo" style="margin: 10px 0 0;"></p>
       </div>
 
-      <div class="chart-box study-progress-box study-concept-chart-box" id="studyConceptProgressBox" style="display: none;">
+      <div class="chart-box study-progress-box study-concept-chart-box" id="studyConceptProgressBox" data-pane="learn" style="display: none;">
         <canvas id="studyConceptProgressChart"></canvas>
         <div class="study-progress-legend">
           <span><i class="study-progress-dot" style="background: #eef3ff;"></i> wszystkie pojęcia</span>
@@ -4523,13 +5120,13 @@
             <select id="studyLanguageSelect" onchange="setStudyLanguage(this.value)"></select>
           </label>
 
-          <label class="field-label">
+          <label class="field-label" data-pane="add">
             <span id="studyCategoryNewText">Nowa kategoria słówek</span>
             <input id="studyLanguageNameInput" placeholder="Np. Hiszpański, Angielski, Niemiecki" />
           </label>
         </div>
 
-        <div class="settings-row" style="margin-top: 0;">
+        <div class="settings-row" style="margin-top: 0;" data-pane="add">
           <button onclick="addStudyLanguage()">Utwórz kategorię</button>
           <button class="danger" onclick="deleteStudyLanguage()">Usuń kategorię</button>
         </div>
@@ -4537,7 +5134,7 @@
 
       <div class="study-tab-panel active" id="studyWordsPanel">
 
-      <div class="study-form">
+      <div class="study-form" data-pane="add">
         <h3 style="margin: 0;">Dodaj słówko</h3>
         <p class="inline-note" style="margin: 0;">Tłumaczenia alternatywne wpisuj po średniku, przecinku albo ukośniku, np. <b>dom; mieszkanie; budynek</b>. Quiz uzna każde z nich.</p>
         <div class="settings-grid">
@@ -4561,7 +5158,7 @@
         </div>
       </div>
 
-      <div class="study-form">
+      <div class="study-form" data-pane="add">
         <h3 style="margin: 0;">Import wielu słówek</h3>
         <p class="inline-note" style="margin: 0;">Wklej listę, każda para w osobnej linii. Obsługiwane formaty: <b>casa = dom; mieszkanie</b>, <b>casa - dom</b>, <b>casa → dom</b>.</p>
         <textarea id="studyBulkImportInput" class="study-bulk-area" placeholder="casa = dom; mieszkanie
@@ -4572,23 +5169,25 @@ libro = książka"></textarea>
         </div>
       </div>
 
-      <div class="study-quiz-launcher">
-        <h3 style="margin: 0;">Nauka turami</h3>
-        <p class="muted" style="margin: 0;">Start nauki bierze do 10 niezapamiętanych zwrotów i powtarza je po 4 razy. Przypominajka bierze do 20 zapamiętanych słów i przepuszcza je 2 razy. Najpierw wybiera słowa najdłużej niepowtarzane, z dodatkowym priorytetem za świeże błędy; bezbłędna sesja resetuje ten priorytet. Przycisk ☠ odpala wszystkie zapamiętane słowa naraz.</p>
-        <div class="study-quiz-actions">
-          <button onclick="openStudyQuizModal('learn')">Start nauki</button>
-          <button class="ghost" onclick="openStudyQuizModal('review')">Przypominajka</button>
-          <button class="study-skull-review-button" onclick="openStudyAllReviewQuizModal()" title="Pełna przypominajka: wszystkie zapamiętane słowa po 2 razy" aria-label="Pełna przypominajka wszystkich słów">☠</button>
-          <button class="ghost" onclick="openMultipleChoiceQuiz('words')">Quiz wyboru</button>
-          <button class="ghost" id="studyWordsToggleButton" onclick="toggleStudyWordsVisibility()">Pokaż listę słówek</button>
-        </div>
+      <div class="sx-cards" data-pane="learn">
+        <div class="sx-card learn"><h4>Start nauki</h4><span class="sx-count" data-src="studyWrongStat">0</span>
+          <p>do nauki · bierze do 10 niezapamiętanych słów i powtarza każde 4 razy.</p>
+          <button onclick="openStudyQuizModal('learn')">Start nauki</button></div>
+        <div class="sx-card review"><h4>Przypominajka</h4><span class="sx-count" data-src="studyCorrectStat">0</span>
+          <p>zapamiętane · do 20 słów najdłużej niepowtarzanych, po 2 razy. Świeże błędy mają priorytet.</p>
+          <button class="ghost" onclick="openStudyQuizModal('review')">Przypominajka</button></div>
+        <div class="sx-card quiz"><h4>Quiz wyboru</h4><span class="sx-count" data-src="studyWordsStat">0</span>
+          <p>w kategorii · pytania zamknięte (4, 8 lub 16 opcji). Nie zmienia statusu zapamiętania.</p>
+          <button class="ghost" onclick="openMultipleChoiceQuiz('words')">Rozpocznij quiz</button></div>
       </div>
+      <button id="studyWordsToggleButton" hidden onclick="toggleStudyWordsVisibility()">Pokaż listę słówek</button>
 
-      <div class="study-word-list" id="studyWordsList"></div>
+      <div class="sx-search" data-pane="list"><input type="search" id="sxSearchWords" placeholder="Szukaj słówka lub tłumaczenia…" autocomplete="off"><span class="sx-hint" id="sxSearchWordsHint"></span></div>
+      <div class="study-word-list" id="studyWordsList" data-pane="list"></div>
       </div>
 
       <div class="study-tab-panel" id="studyConceptsPanel">
-        <div class="study-form">
+        <div class="study-form" data-pane="add">
           <h3 style="margin: 0;">Dodaj pojęcie</h3>
           <p class="inline-note" style="margin: 0;">Pojęcie trafia od razu do wybranej u góry kategorii pojęć. Definicja może być dłuższa — później sam oceniasz, czy odpowiedź była dobra.</p>
           <div class="settings-grid concept-add-grid">
@@ -4608,7 +5207,7 @@ libro = książka"></textarea>
           </div>
         </div>
 
-        <div class="study-form">
+        <div class="study-form" data-pane="add">
           <h3 style="margin: 0;">Import wielu pojęć</h3>
           <p class="inline-note" style="margin: 0;">Wklej listę, każda para w osobnej linii. Obsługiwane formaty: <b>metafora = definicja</b>, <b>metafora - definicja</b>, <b>metafora → definicja</b>.</p>
           <textarea id="studyConceptBulkImportInput" class="study-bulk-area" placeholder="metafora = ukryte porównanie bez użycia jak, jakby
@@ -4619,19 +5218,21 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           </div>
         </div>
 
-        <div class="study-quiz-launcher">
-          <h3 style="margin: 0;">Nauka turami</h3>
-          <p class="muted" style="margin: 0;">Tak jak w słówkach: start bierze do 10 niezapamiętanych pojęć i powtarza je po 4 razy. Powtórka bierze do 20 zapamiętanych pojęć i przepuszcza je 2 razy. Przycisk ☠ odpala wszystkie zapamiętane pojęcia naraz.</p>
-          <div class="study-quiz-actions">
-            <button onclick="openStudyConceptQuizModal('learn')">Start nauki pojęć</button>
-            <button class="ghost" onclick="openStudyConceptQuizModal('review')">Powtórka pojęć</button>
-            <button class="study-skull-review-button" onclick="openStudyAllConceptReviewQuizModal()" title="Pełna powtórka: wszystkie zapamiętane pojęcia po 2 razy" aria-label="Pełna powtórka wszystkich pojęć">☠</button>
-            <button class="ghost" onclick="openMultipleChoiceQuiz('concepts')">Quiz wyboru</button>
-            <button class="ghost" id="studyConceptsToggleButton" onclick="toggleStudyConceptsVisibility()">Pokaż listę pojęć</button>
-          </div>
+        <div class="sx-cards" data-pane="learn">
+          <div class="sx-card learn"><h4>Start nauki pojęć</h4><span class="sx-count" data-src="studyWrongStat">0</span>
+            <p>do nauki · bierze do 10 niezapamiętanych pojęć i powtarza każde 4 razy.</p>
+            <button onclick="openStudyConceptQuizModal('learn')">Start nauki</button></div>
+          <div class="sx-card review"><h4>Powtórka pojęć</h4><span class="sx-count" data-src="studyCorrectStat">0</span>
+            <p>zapamiętane · do 20 pojęć, każde 2 razy.</p>
+            <button class="ghost" onclick="openStudyConceptQuizModal('review')">Powtórka</button></div>
+          <div class="sx-card quiz"><h4>Quiz wyboru</h4><span class="sx-count" data-src="studyWordsStat">0</span>
+            <p>pojęć w kategorii · pytania zamknięte, bez wpływu na status zapamiętania.</p>
+            <button class="ghost" onclick="openMultipleChoiceQuiz('concepts')">Rozpocznij quiz</button></div>
         </div>
+        <button id="studyConceptsToggleButton" hidden onclick="toggleStudyConceptsVisibility()">Pokaż listę pojęć</button>
 
-        <div class="study-word-list" id="studyConceptsList"></div>
+        <div class="sx-search" data-pane="list"><input type="search" id="sxSearchConcepts" placeholder="Szukaj pojęcia lub definicji…" autocomplete="off"><span class="sx-hint" id="sxSearchConceptsHint"></span></div>
+      <div class="study-word-list" id="studyConceptsList" data-pane="list"></div>
       </div>
 
 
@@ -4726,7 +5327,18 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         <section class="mcq-screen" id="studyMultipleChoiceSetup">
           <div class="mcq-stats">
             <div class="mcq-stat">Kategoria<b id="studyMultipleChoiceCategoryName">–</b></div>
-            <div class="mcq-stat">Liczba pytań<b id="studyMultipleChoiceQuestionCount">0</b></div>
+            <div class="mcq-stat">Pytań w quizie<b id="studyMultipleChoiceQuestionCount">0</b></div>
+          </div>
+          <div>
+            <div class="mcq-label" id="studyMultipleChoiceCountLabel">Liczba pytań w quizie</div>
+            <div class="mcq-counts" id="studyMultipleChoiceCounts" role="radiogroup" aria-labelledby="studyMultipleChoiceCountLabel">
+              <button type="button" class="mcq-count" role="radio" data-count="5" onclick="mcSetCount(5)">5</button>
+              <button type="button" class="mcq-count" role="radio" data-count="15" onclick="mcSetCount(15)">15</button>
+              <button type="button" class="mcq-count" role="radio" data-count="25" onclick="mcSetCount(25)">25</button>
+              <button type="button" class="mcq-count" role="radio" data-count="50" onclick="mcSetCount(50)">50</button>
+              <button type="button" class="mcq-count" role="radio" data-count="100" onclick="mcSetCount(100)">100</button>
+              <button type="button" class="mcq-count all" role="radio" data-count="0" onclick="mcSetCount(0)">Wszystko</button>
+            </div>
           </div>
           <div>
             <div class="mcq-label" id="studyMultipleChoiceLevelLabel">Poziom trudności – liczba opcji w pytaniu</div>
@@ -4736,8 +5348,12 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
               <button type="button" class="mcq-level" role="radio" data-count="16" onclick="mcSetLevel(16)"><b>16</b><span>trudny</span></button>
             </div>
           </div>
+          <button type="button" class="mcq-quick" id="studyMultipleChoiceQuickToggle" role="switch" aria-checked="false" onclick="toggleQuickQuizMode()">
+            <span><b>Szybki quiz</b><small>Poprawna odpowiedź od razu przechodzi dalej</small></span>
+            <i class="mcq-switch" aria-hidden="true"></i>
+          </button>
           <p class="mcq-note" id="studyMultipleChoicePoolInfo"></p>
-          <p class="mcq-note">Poprawna odpowiedź przechodzi dalej automatycznie. Po błędnej zobaczysz właściwą opcję i sam klikniesz „Dalej”.</p>
+          <p class="mcq-note">Poprawna odpowiedź przechodzi dalej automatycznie (Enter – od razu). Po błędnej zobaczysz właściwą opcję i sam klikniesz „Dalej”.</p>
           <button type="button" id="studyMultipleChoiceStart" onclick="beginMultipleChoiceQuiz()">Rozpocznij quiz</button>
         </section>
 
@@ -5005,7 +5621,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         <div>
           <h2 class="section-title">Trening</h2>
           <p class="muted">
-            Plan ćwiczeń podzielony na dni. Dodajesz ćwiczenie, ustawiasz serie, powtórzenia, odpoczynek i zaznaczasz wykonanie na dzisiaj.
+            Wpisuj ciężary i powtórzenia serii dzień po dniu, przeglądaj całą historię i korzystaj z automatycznego timera przerw.
           </p>
         </div>
       </div>
@@ -5036,7 +5652,22 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         </div>
       </div>
 
-      <div class="training-form">
+      
+      <div class="tr-tabs" role="tablist">
+        <button class="tr-tab on" data-act="tab" data-tab="log" role="tab">Trening</button>
+        <button class="tr-tab" data-act="tab" data-tab="history" role="tab">Historia</button>
+        <button class="tr-tab" data-act="tab" data-tab="plan" role="tab">Plan</button>
+      </div>
+
+      <div class="tr-pane" id="trPaneLog">
+        <div class="tr-bar" id="pxtBar"></div>
+        <div class="tr-list" id="trainingDayList"></div>
+      </div>
+
+      <div class="tr-pane" id="trPaneHistory" hidden><div id="pxtHist"></div></div>
+
+      <div class="tr-pane" id="trPanePlan" hidden>
+<div class="training-form">
         <h3 style="margin: 0;">Dodaj ćwiczenie do planu</h3>
 
         <div class="settings-grid">
@@ -5106,10 +5737,11 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         </div>
       </div>
 
-      <div class="training-day-list" id="trainingDayList"></div>
+              <div class="training-day-list" id="trainingPlanList"></div>
+      </div>
     </section>
 
-    <section class="view" id="view-weight">
+<section class="view" id="view-weight">
       <div class="section-head">
         <div>
           <h2 class="section-title">Bilans wagi</h2>
@@ -5176,6 +5808,20 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         <button id="range-week" class="active" onclick="setWeightRange('week')">Tydzień</button>
         <button id="range-month" onclick="setWeightRange('month')">Miesiąc</button>
         <button id="range-year" onclick="setWeightRange('year')">Rok</button>
+        <button id="range-all" onclick="setWeightRange('all')">Od początku</button>
+        <button id="range-custom" onclick="setWeightRange('custom')">Własny zakres</button>
+      </div>
+
+      <div class="weight-custom" id="weightCustomRow" hidden>
+        <label class="field-label">Od<input type="date" id="weightFromInput" onchange="applyWeightCustomRange()"></label>
+        <label class="field-label">Do<input type="date" id="weightToInput" onchange="applyWeightCustomRange()"></label>
+        <div class="weight-quick">
+          <button class="small-btn ghost" onclick="setWeightQuickRange(30)">30 dni</button>
+          <button class="small-btn ghost" onclick="setWeightQuickRange(90)">90 dni</button>
+          <button class="small-btn ghost" onclick="setWeightQuickRange(180)">180 dni</button>
+          <button class="small-btn ghost" onclick="setWeightQuickRange(365)">Rok</button>
+          <button class="small-btn ghost" onclick="setWeightFullRange()">Cały okres</button>
+        </div>
       </div>
 
       <p class="info" id="weightRangeInfo"></p>
@@ -5227,6 +5873,51 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
         <div class="settings-layout">
           <div class="settings-stack">
+            <div class="settings-box drive-settings">
+              <div class="settings-box-inner">
+                <div class="settings-box-head">
+                  <div class="settings-box-title">
+                    <span class="settings-kicker">Synchronizacja</span>
+                    <h3>Google Drive</h3>
+                    <p class="muted" style="margin: 0;">
+                      Ręczny zapis i odczyt z ukrytego pliku aplikacji na Dysku Google. Wklej własny OAuth Client ID i uruchamiaj stronę z autoryzowanego adresu, np. localhost albo GitHub Pages.
+                    </p>
+                  </div>
+                  <span class="settings-icon">☁️</span>
+                </div>
+
+                <div class="data-transfer-box">
+                  <label class="field-label">
+                    Google OAuth Client ID
+                    <input id="googleClientIdInput" placeholder="Np. 1234567890-abcdefg.apps.googleusercontent.com" />
+                  </label>
+
+                  <div class="settings-row">
+                    <button class="ghost" onclick="saveGoogleClientId()">Zapisz Client ID</button>
+                    <button onclick="connectGoogleDrive()">Połącz z Google Drive</button>
+                    <button class="ghost" onclick="loadBackupFromDrive()">Wczytaj dane z Drive</button>
+                    <button class="ghost" onclick="syncDriveNow({ manual: true })">Bezpiecznie synchronizuj</button>
+                    <button class="danger" onclick="saveBackupToDrive({ manual: true, forcePrompt: true })">Awaryjnie nadpisz Drive</button>
+                  </div>
+
+                  <div class="settings-row">
+                    <button class="ghost" id="driveAutoSyncButton" onclick="toggleDriveAutoSync()">Włącz autosynchronizację</button>
+                  </div>
+
+                  <p class="info" id="googleDriveStatus" style="margin: 0;">Drive niepołączony. Najpierw wklej Client ID i kliknij „Połącz z Google Drive”.</p>
+                  <p class="inline-note" id="driveAutoSyncInfo" style="margin: 0;">
+                    Autosynchronizacja: wyłączona. Po włączeniu strona po połączeniu z Drive będzie wczytywać nowszy save i zapisywać zmiany po krótkiej chwili.
+                  </p>
+                  <p class="inline-note" style="margin: 0;">
+                    Najbezpieczniej używać „Wczytaj dane z Drive” albo „Bezpiecznie synchronizuj”. Przycisk „Awaryjnie nadpisz Drive” jest celowo czerwony, bo może zastąpić dobry backup pustymi albo niepełnymi danymi z tego urządzenia.
+                  </p>
+                  <p class="inline-note" style="margin: 0;">
+                    Plik backupu jest zapisywany jako <b>habit_pixel_backup.json</b> w ukrytym folderze aplikacji Google Drive, nie jako zwykły widoczny dokument na głównym Dysku.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div class="settings-box">
               <div class="settings-box-inner">
                 <div class="settings-box-head">
@@ -5300,9 +5991,9 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
                 <div class="settings-box-head">
                   <div class="settings-box-title">
                     <span class="settings-kicker">Nauka</span>
-                    <h3>Szybkie zaliczanie odpowiedzi</h3>
+                    <h3>Szybkie zaliczanie i quiz</h3>
                     <p class="muted" style="margin: 0;">
-                      Włącz automatyczne zaliczanie poprawnej odpowiedzi podczas pisania. Po trafieniu aplikacja pokazuje poprawność przez około 0,5 s i przechodzi do kolejnego pytania.
+                      Włącz automatyczne zaliczanie poprawnej odpowiedzi podczas pisania. Po trafieniu aplikacja pokazuje poprawność przez około 0,5 s i przechodzi do kolejnego pytania. „Szybki quiz” działa tak samo w Quizie wyboru.
                     </p>
                   </div>
                   <span class="settings-icon">⚡</span>
@@ -5311,7 +6002,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
                 <div class="study-speed-settings-grid">
                   <div class="study-speed-setting" id="quickReviewSettingCard">
                     <h4>Szybka przypominajka</h4>
-                    <p>Dotyczy wszystkich przypominajek słówek i pojęć, także pełnych trybów ☠. Po wyłączeniu odpowiedź zatwierdzasz Enterem / przyciskiem.</p>
+                    <p>Dotyczy wszystkich przypominajek słówek i pojęć. Po wyłączeniu odpowiedź zatwierdzasz Enterem / przyciskiem.</p>
                     <button class="ghost study-speed-toggle" id="quickReviewToggleButton" onclick="toggleQuickReviewMode()">Włącz</button>
                   </div>
 
@@ -5319,6 +6010,12 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
                     <h4>Szybka nauka</h4>
                     <p>Automatycznie zalicza poprawne odpowiedzi również w zwykłej nauce słówek i pojęć. Po wyłączeniu działa standardowe zatwierdzanie Enterem / przyciskiem.</p>
                     <button class="ghost study-speed-toggle" id="quickLearnToggleButton" onclick="toggleQuickLearnMode()">Włącz</button>
+                  </div>
+
+                  <div class="study-speed-setting" id="quickQuizSettingCard">
+                    <h4>Szybki quiz</h4>
+                    <p>Quiz wyboru: po poprawnej odpowiedzi od razu pojawia się następne pytanie (ok. 0,2 s, bez komunikatu). Po wyłączeniu przejście trwa ok. 0,45 s. Enter przechodzi dalej natychmiast.</p>
+                    <button class="ghost study-speed-toggle" id="quickQuizToggleButton" onclick="toggleQuickQuizMode()">Włącz</button>
                   </div>
                 </div>
 
@@ -5440,78 +6137,6 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
                 <p class="info" id="debtSettingsInfo" style="margin: 0;"></p>
               </div>
             </div>
-          </div>
-
-          <div class="settings-stack">
-            <div class="settings-box drive-settings">
-              <div class="settings-box-inner">
-                <div class="settings-box-head">
-                  <div class="settings-box-title">
-                    <span class="settings-kicker">Synchronizacja</span>
-                    <h3>Google Drive</h3>
-                    <p class="muted" style="margin: 0;">
-                      Ręczny zapis i odczyt z ukrytego pliku aplikacji na Dysku Google. Wklej własny OAuth Client ID i uruchamiaj stronę z autoryzowanego adresu, np. localhost albo GitHub Pages.
-                    </p>
-                  </div>
-                  <span class="settings-icon">☁️</span>
-                </div>
-
-                <div class="data-transfer-box">
-                  <label class="field-label">
-                    Google OAuth Client ID
-                    <input id="googleClientIdInput" placeholder="Np. 1234567890-abcdefg.apps.googleusercontent.com" />
-                  </label>
-
-                  <div class="settings-row">
-                    <button class="ghost" onclick="saveGoogleClientId()">Zapisz Client ID</button>
-                    <button onclick="connectGoogleDrive()">Połącz z Google Drive</button>
-                    <button class="ghost" onclick="loadBackupFromDrive()">Wczytaj dane z Drive</button>
-                    <button class="ghost" onclick="syncDriveNow({ manual: true })">Bezpiecznie synchronizuj</button>
-                    <button class="danger" onclick="saveBackupToDrive({ manual: true, forcePrompt: true })">Awaryjnie nadpisz Drive</button>
-                  </div>
-
-                  <div class="settings-row">
-                    <button class="ghost" id="driveAutoSyncButton" onclick="toggleDriveAutoSync()">Włącz autosynchronizację</button>
-                  </div>
-
-                  <p class="info" id="googleDriveStatus" style="margin: 0;">Drive niepołączony. Najpierw wklej Client ID i kliknij „Połącz z Google Drive”.</p>
-                  <p class="inline-note" id="driveAutoSyncInfo" style="margin: 0;">
-                    Autosynchronizacja: wyłączona. Po włączeniu strona po połączeniu z Drive będzie wczytywać nowszy save i zapisywać zmiany po krótkiej chwili.
-                  </p>
-                  <p class="inline-note" style="margin: 0;">
-                    Najbezpieczniej używać „Wczytaj dane z Drive” albo „Bezpiecznie synchronizuj”. Przycisk „Awaryjnie nadpisz Drive” jest celowo czerwony, bo może zastąpić dobry backup pustymi albo niepełnymi danymi z tego urządzenia.
-                  </p>
-                  <p class="inline-note" style="margin: 0;">
-                    Plik backupu jest zapisywany jako <b>habit_pixel_backup.json</b> w ukrytym folderze aplikacji Google Drive, nie jako zwykły widoczny dokument na głównym Dysku.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="settings-box danger-settings">
-              <div class="settings-box-inner">
-                <div class="settings-box-head">
-                  <div class="settings-box-title">
-                    <span class="settings-kicker">Ostrożnie</span>
-                    <h3>Reset danych</h3>
-                    <p class="muted" style="margin: 0;">
-                      Akcje usuwające są oddzielone od reszty, żeby nie kliknąć ich przypadkiem podczas zwykłej edycji ustawień.
-                    </p>
-                  </div>
-                  <span class="settings-icon">🧯</span>
-                </div>
-
-                <div class="settings-danger-actions">
-                  <button class="danger" onclick="resetAllHabits()">Resetuj wykonane dni</button>
-                  <button class="danger" onclick="resetWeights()">Usuń pomiary wagi</button>
-                  <button class="danger" onclick="resetTraining()">Usuń plan treningowy</button>
-                  <button class="danger" onclick="resetStudyWordsData()">Usuń słówka</button>
-                  <button class="danger" onclick="resetStudyConceptsData()">Usuń pojęcia</button>
-                  <button class="danger" onclick="resetNotesData()">Usuń notatki i foldery</button>
-                  <button class="danger" onclick="resetProfileData()">Resetuj profil</button>
-                </div>
-              </div>
-            </div>
 
             <div class="settings-box export-settings">
               <div class="settings-box-inner">
@@ -5540,6 +6165,31 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
                     Wczytaj z pliku JSON
                     <input id="dataImportFile" class="file-input" type="file" accept="application/json" onchange="importDataFromFile(event)" />
                   </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-box danger-settings">
+              <div class="settings-box-inner">
+                <div class="settings-box-head">
+                  <div class="settings-box-title">
+                    <span class="settings-kicker">Ostrożnie</span>
+                    <h3>Reset danych</h3>
+                    <p class="muted" style="margin: 0;">
+                      Akcje usuwające są oddzielone od reszty, żeby nie kliknąć ich przypadkiem podczas zwykłej edycji ustawień.
+                    </p>
+                  </div>
+                  <span class="settings-icon">🧯</span>
+                </div>
+
+                <div class="settings-danger-actions">
+                  <button class="danger" onclick="resetAllHabits()">Resetuj wykonane dni</button>
+                  <button class="danger" onclick="resetWeights()">Usuń pomiary wagi</button>
+                  <button class="danger" onclick="resetTraining()">Usuń plan treningowy</button>
+                  <button class="danger" onclick="resetStudyWordsData()">Usuń słówka</button>
+                  <button class="danger" onclick="resetStudyConceptsData()">Usuń pojęcia</button>
+                  <button class="danger" onclick="resetNotesData()">Usuń notatki i foldery</button>
+                  <button class="danger" onclick="resetProfileData()">Resetuj profil</button>
                 </div>
               </div>
             </div>
@@ -5685,7 +6335,9 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     function createDefaultStudySpeedSettings() {
       return {
         quickReview: true,
-        quickLearn: false
+        quickLearn: false,
+        quickQuiz: false,
+        quizQuestionCount: 0
       };
     }
 
@@ -5694,7 +6346,9 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const source = settings && typeof settings === "object" ? settings : {};
       return {
         quickReview: typeof source.quickReview === "boolean" ? source.quickReview : defaults.quickReview,
-        quickLearn: typeof source.quickLearn === "boolean" ? source.quickLearn : defaults.quickLearn
+        quickLearn: typeof source.quickLearn === "boolean" ? source.quickLearn : defaults.quickLearn,
+        quickQuiz: typeof source.quickQuiz === "boolean" ? source.quickQuiz : defaults.quickQuiz,
+        quizQuestionCount: [0, 5, 15, 25, 50, 100].includes(Number(source.quizQuestionCount)) ? Number(source.quizQuestionCount) : defaults.quizQuestionCount
       };
     }
 
@@ -6529,7 +7183,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           note: String(exercise.note || "").trim(),
           completed: [...new Set(Array.isArray(exercise.completed) ? exercise.completed : [])]
             .filter(value => /^\d{4}-\d{2}-\d{2}$/.test(String(value)))
-            .sort()
+            .sort(),
+          log: normalizeTrainingLog(exercise.log)
         }))
       }));
     }
@@ -6645,9 +7300,20 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
         quickLearnToggleButton.textContent = learnEnabled ? "Włączona" : "Wyłączona";
       }
 
-      if (studySpeedSettingsInfo) {
-        studySpeedSettingsInfo.textContent = `Szybka przypominajka: ${reviewEnabled ? "włączona" : "wyłączona"} • Szybka nauka: ${learnEnabled ? "włączona" : "wyłączona"}.`;
+      const quizEnabled = Boolean(studySpeedSettings.quickQuiz);
+      const quizCard = document.getElementById("quickQuizSettingCard");
+      const quizButton = document.getElementById("quickQuizToggleButton");
+      if (quizCard) quizCard.classList.toggle("active", quizEnabled);
+      if (quizButton) {
+        quizButton.classList.toggle("enabled", quizEnabled);
+        quizButton.textContent = quizEnabled ? "Włączony" : "Wyłączony";
       }
+
+      if (studySpeedSettingsInfo) {
+        studySpeedSettingsInfo.textContent = `Szybka przypominajka: ${reviewEnabled ? "włączona" : "wyłączona"} • Szybka nauka: ${learnEnabled ? "włączona" : "wyłączona"} • Szybki quiz: ${quizEnabled ? "włączony" : "wyłączony"}.`;
+      }
+
+      try { if (typeof mcRefreshSetup === "function") mcRefreshSetup(); } catch (_) {}
     }
 
     function toggleQuickReviewMode() {
@@ -6660,6 +7326,13 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     function toggleQuickLearnMode() {
       studySpeedSettings = normalizeStudySpeedSettings(studySpeedSettings);
       studySpeedSettings.quickLearn = !studySpeedSettings.quickLearn;
+      saveStudySpeedSettingsToStorage();
+      renderStudySpeedSettings();
+    }
+
+    function toggleQuickQuizMode() {
+      studySpeedSettings = normalizeStudySpeedSettings(studySpeedSettings);
+      studySpeedSettings.quickQuiz = !studySpeedSettings.quickQuiz;
       saveStudySpeedSettingsToStorage();
       renderStudySpeedSettings();
     }
@@ -9017,7 +9690,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       if (!visible) return;
 
       if (!language) {
-        studyConceptsList.innerHTML = `<div class="empty-box">Nie ma jeszcze kategorii pojęć. Utwórz np. „Filozofia”, „Polski” albo „Historia”.</div>`;
+        studyConceptsList.innerHTML = `<div class="empty-box">Nie ma jeszcze kategorii pojęć. Utwórz ją w zakładce „Dodaj”, np. „Filozofia”, „Polski” albo „Historia”.</div>`;
         return;
       }
 
@@ -9762,7 +10435,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
       if (!language) {
         studyProgressChartHoverPoint = null;
-        ctx.fillText("Utwórz kategorię nauki, aby zobaczyć progres słówek.", 20, 40);
+        ctx.fillText("Utwórz kategorię w zakładce „Dodaj”, aby zobaczyć progres słówek.", 20, 40);
         if (studyProgressInfo) studyProgressInfo.textContent = "Brak wybranej kategorii.";
         return;
       }
@@ -10057,7 +10730,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       if (!visible) return;
 
       if (!language) {
-        studyWordsList.innerHTML = `<div class="empty-box">Nie ma jeszcze kategorii nauki. Utwórz np. „Hiszpański”, a potem dodaj słówka.</div>`;
+        studyWordsList.innerHTML = `<div class="empty-box">Nie ma jeszcze kategorii nauki. Utwórz ją w zakładce „Dodaj”, np. „Hiszpański”, a potem dodaj słówka.</div>`;
         return;
       }
 
@@ -12538,8 +13211,8 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       renderDevelopment();
     }
 
-    function renderTraining() {
-      if (!trainingDayList) return;
+    function renderTrainingPlan() {
+      if (!trainingPlanList) return;
 
       normalizeTraining();
       populateTrainingDaySelect();
@@ -12554,10 +13227,10 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       trainingRecentStat.textContent = String(getTrainingDoneInLastDays(7));
       trainingDayStat.textContent = todayDay ? todayDay.name : "—";
 
-      trainingDayList.innerHTML = "";
+      trainingPlanList.innerHTML = "";
 
       if (!training.days.length) {
-        trainingDayList.innerHTML = `<div class="empty-box">Brak dni treningowych. Dodaj pierwszy dzień albo blok.</div>`;
+        trainingPlanList.innerHTML = `<div class="empty-box">Brak dni treningowych. Dodaj pierwszy dzień albo blok.</div>`;
         return;
       }
 
@@ -12628,7 +13301,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           <div class="exercise-list">${exercisesHtml}</div>
         `;
 
-        trainingDayList.appendChild(card);
+        trainingPlanList.appendChild(card);
       });
     }
 
@@ -13219,13 +13892,15 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     function setWeightRange(range) {
       selectedWeightRange = range;
 
-      document.querySelectorAll(".range-buttons button").forEach(btn => {
-        btn.classList.remove("active");
-      });
+      document.querySelectorAll(".range-buttons button").forEach(btn => btn.classList.remove("active"));
+      const activeBtn = document.getElementById("range-" + range);
+      if (activeBtn) activeBtn.classList.add("active");
 
-      document.getElementById("range-" + range).classList.add("active");
+      const customRow = document.getElementById("weightCustomRow");
+      if (customRow) customRow.hidden = range !== "custom";
 
-      renderWeight();
+      if (range === "custom" && (!weightCustomFrom || !weightCustomTo)) setWeightQuickRange(90);
+      else renderWeight();
     }
 
     function getDateKey(date) {
@@ -13376,6 +14051,42 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
         return {
           title: `Aktualny rok: ${currentYear}`,
+          points
+        };
+      }
+
+      if (selectedWeightRange === "all" || selectedWeightRange === "custom") {
+        const dayMap = getLatestWeightByDay();
+        const keys = Object.keys(dayMap).sort();
+        if (!keys.length) return { title: "Brak pomiarów — zapisz pierwszą wagę.", points: [] };
+
+        const parseKey = k => new Date(k + "T12:00:00");
+        const isAll = selectedWeightRange === "all";
+        const startKey = isAll ? keys[0] : (weightCustomFrom || keys[0]);
+        const endKey = isAll ? (todayKey > keys[keys.length - 1] ? todayKey : keys[keys.length - 1]) : (weightCustomTo || todayKey);
+        const start = parseKey(startKey);
+        const end = parseKey(endKey);
+        const total = Math.min(4000, Math.max(1, Math.round((end - start) / 86400000) + 1));
+        const points = [];
+        let measured = 0;
+
+        for (let i = 0; i < total; i++) {
+          const date = addDays(start, i);
+          const key = getDateKey(date);
+          const item = dayMap[key];
+          if (item) measured++;
+
+          points.push({
+            label: total > 200 ? date.toLocaleDateString("pl-PL", { month: "short", year: "2-digit" }) : formatShortDate(date),
+            value: item ? item.weight : null,
+            date: item ? item.date : date.toISOString(),
+            dateLabel: item ? formatDate(item.date) : formatDate(date.toISOString()),
+            highlight: key === todayKey
+          });
+        }
+
+        return {
+          title: `${isAll ? "Od początku" : "Własny zakres"}: ${start.toLocaleDateString("pl-PL")} – ${end.toLocaleDateString("pl-PL")} · ${total} dni, ${measured} pomiarów`,
           points
         };
       }
@@ -13600,7 +14311,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
           const isHovered = weightChartHoverPoint && weightChartHoverPoint.index === index;
 
           ctx.beginPath();
-          ctx.arc(pointX, pointY, isHovered ? 7 : item.highlight ? 6 : 4, 0, Math.PI * 2);
+          ctx.arc(pointX, pointY, isHovered ? 7 : item.highlight ? 6 : (data.length > 90 ? 2.5 : 4), 0, Math.PI * 2);
           ctx.fillStyle = isHovered ? "#53d6a2" : item.highlight ? "#ffffff" : "#dce8ff";
           ctx.fill();
         }
@@ -13617,6 +14328,11 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
         if (selectedWeightRange === "year") {
           shouldShowLabel = true;
+        }
+
+        if (selectedWeightRange === "all" || selectedWeightRange === "custom") {
+          const labelStep = Math.max(1, Math.ceil(data.length / 6));
+          shouldShowLabel = index % labelStep === 0 || (index === data.length - 1 && (data.length - 1) % labelStep > labelStep * 0.6);
         }
 
         if (shouldShowLabel) {
@@ -14545,7 +15261,11 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
 
     document.addEventListener("click", event => {
       if (!weightCalendarPopup || !weightCalendarPopup.classList.contains("active")) return;
-      if (weightCalendarPopup.contains(event.target) || event.target === weightDateInput) return;
+      // Kliknięcie strzałki miesiąca renderuje kalendarz od nowa, więc event.target jest już odłączony od DOM.
+      // Dlatego sprawdzamy ścieżkę zdarzenia (composedPath) zamiast contains().
+      const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+      if (path.includes(weightCalendarPopup) || path.includes(weightDateInput)) return;
+      if (weightCalendarPopup.contains(event.target) || event.target === weightDateInput || !event.target.isConnected) return;
 
       closeWeightCalendar();
     });
@@ -14585,9 +15305,13 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     }
 
     // Quiz wyboru. Niezależny od quizów 1:1: nie zmienia statusów zapamiętania ani danych powtórek.
+    // v59: liczba pytań (5/15/25/50/100/wszystko), „Szybki quiz” w ustawieniach, krótszy czas przejścia.
     // Zasady: poprawna odpowiedź -> automatyczne przejście dalej; błędna -> pokazujemy właściwą opcję
     // i czekamy, aż użytkownik kliknie „Dalej”.
-    const MC_AUTO_ADVANCE_MS = 850;
+    // Czas po poprawnej odpowiedzi: zwykły ~0,45 s (wcześniej 0,85 s), „Szybki quiz” ~0,18 s.
+    const MC_ADVANCE_MS = 450;
+    const MC_ADVANCE_QUICK_MS = 180;
+    const MC_MIN_ANSWER_GAP_MS = 120; // ochrona przed przypadkowym podwójnym tapnięciem w nowym pytaniu
     let multipleChoiceState = null;
     let mcDifficulty = 4;
     let mcAdvanceTimer = null;
@@ -14646,19 +15370,69 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       if (dialog) dialog.scrollTop = 0;
     }
 
+    function mcIsQuick() {
+      studySpeedSettings = normalizeStudySpeedSettings(studySpeedSettings);
+      return Boolean(studySpeedSettings.quickQuiz);
+    }
+
+    function mcAdvanceDelay() { return mcIsQuick() ? MC_ADVANCE_QUICK_MS : MC_ADVANCE_MS; }
+
+    // Ile pytań faktycznie będzie w quizie (0 = wszystko; wartość >= liczby pozycji też oznacza wszystko).
+    function mcEffectiveCount(total) {
+      studySpeedSettings = normalizeStudySpeedSettings(studySpeedSettings);
+      const wanted = studySpeedSettings.quizQuestionCount;
+      return (!wanted || wanted >= total) ? total : wanted;
+    }
+
+    function mcSetCount(count) {
+      studySpeedSettings = normalizeStudySpeedSettings(studySpeedSettings);
+      studySpeedSettings.quizQuestionCount = Number(count) || 0;
+      saveStudySpeedSettingsToStorage();
+      mcRefreshSetup();
+    }
+
     function mcSetLevel(count) {
       mcDifficulty = Number(count) || 4;
-      document.querySelectorAll("#studyMultipleChoiceLevels .mcq-level").forEach(button => {
+      mcRefreshSetup();
+    }
+
+    function mcRefreshSetup() {
+      const levelButtons = document.querySelectorAll("#studyMultipleChoiceLevels .mcq-level");
+      levelButtons.forEach(button => {
         const on = Number(button.dataset.count) === mcDifficulty;
         button.classList.toggle("selected", on);
         button.setAttribute("aria-checked", on ? "true" : "false");
       });
+
+      const quickToggle = document.getElementById("studyMultipleChoiceQuickToggle");
+      if (quickToggle) quickToggle.setAttribute("aria-checked", mcIsQuick() ? "true" : "false");
+
       const state = multipleChoiceState;
       if (!state) return;
-      const max = state.items.length;
-      mcById("studyMultipleChoicePoolInfo").textContent = mcDifficulty > max
-        ? `W tej kategorii jest tylko ${max} ${state.type === "words" ? "słówek" : "pojęć"}, więc pytania będą mieć maksymalnie ${max} ${mcOptionsWord(max)}.`
-        : `Każda pozycja z kategorii pojawi się dokładnie raz, w losowej kolejności.`;
+      const total = state.items.length;
+      const effective = mcEffectiveCount(total);
+      const wanted = studySpeedSettings.quizQuestionCount;
+      const noun = state.type === "words" ? "słówek" : "pojęć";
+
+      document.querySelectorAll("#studyMultipleChoiceCounts .mcq-count").forEach(button => {
+        const n = Number(button.dataset.count);
+        const isAll = n === 0;
+        const redundant = !isAll && n >= total; // taka liczba = cała kategoria, więc wystarczy „Wszystko”
+        const on = isAll ? (!wanted || wanted >= total) : (n === wanted && n < total);
+        button.disabled = redundant;
+        button.classList.toggle("selected", on);
+        button.setAttribute("aria-checked", on ? "true" : "false");
+      });
+
+      mcById("studyMultipleChoiceQuestionCount").textContent = effective === total ? `${total} (wszystkie)` : `${effective} z ${total}`;
+      mcById("studyMultipleChoiceCountLabel").textContent = `Liczba ${noun} w quizie`;
+
+      const parts = [];
+      parts.push(effective === total
+        ? `Quiz obejmie wszystkie ${total} ${noun} z kategorii, każde dokładnie raz, w losowej kolejności.`
+        : `Quiz obejmie ${effective} losowych ${noun} z ${total} w kategorii, każde najwyżej raz.`);
+      if (mcDifficulty > total) parts.push(`W tej kategorii jest tylko ${total} ${noun}, więc pytania będą mieć maksymalnie ${total} ${mcOptionsWord(total)}.`);
+      mcById("studyMultipleChoicePoolInfo").textContent = parts.join(" ");
     }
 
     function openMultipleChoiceQuiz(type) {
@@ -14675,7 +15449,6 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       mcById("studyMultipleChoiceTitle").textContent = type === "words" ? "Quiz słówek" : "Quiz pojęć";
       mcById("studyMultipleChoiceInfo").textContent = type === "words" ? "Rozpoznaj tłumaczenie słowa spośród losowych odpowiedzi." : "Rozpoznaj pojęcie na podstawie definicji.";
       mcById("studyMultipleChoiceCategoryName").textContent = data.label || "–";
-      mcById("studyMultipleChoiceQuestionCount").textContent = String(data.items.length);
       mcSetLevel(mcDifficulty);
       mcShowScreen("setup");
       mcModal.classList.remove("closing");
@@ -14722,7 +15495,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       state.items = current.items;
       state.optionCount = mcDifficulty;
       state.isRetry = false;
-      mcStartRun(mcShuffle(current.items));
+      mcStartRun(mcShuffle(current.items).slice(0, mcEffectiveCount(current.items.length)));
     }
 
     function retryMultipleChoiceMistakes() {
@@ -14760,6 +15533,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const choices = mcShuffle([item.answer, ...mcShuffle(uniqueDistractors).slice(0, optionCount - 1)]);
       const total = state.totalQuestions || state.order.length;
       state.currentItem = item; state.currentChoices = choices; state.answered = false;
+      state.shownAt = performance.now();
 
       mcById("studyMultipleChoiceProgress").textContent = `${state.index + 1}/${total}`;
       mcById("studyMultipleChoiceBar").style.width = `${Math.round(state.index / total * 100)}%`;
@@ -14790,6 +15564,7 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     function answerMultipleChoice(choiceIndex) {
       const state = multipleChoiceState;
       if (!state || state.answered || state.finished) return;
+      if (performance.now() - (state.shownAt || 0) < MC_MIN_ANSWER_GAP_MS) return;
       const chosen = state.currentChoices[choiceIndex];
       const item = state.currentItem;
       const isCorrect = mcNorm(chosen) === mcNorm(item.answer);
@@ -14814,12 +15589,17 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       const nextButton = mcById("studyMultipleChoiceNext");
 
       if (isCorrect) {
-        // Poprawna odpowiedź: krótkie potwierdzenie i automatyczne przejście dalej.
-        feedback.className = "mcq-feedback correct";
-        feedback.textContent = "Poprawna odpowiedź ✓";
+        // Poprawna odpowiedź: automatyczne przejście dalej. W trybie „Szybki quiz” bez komunikatu –
+        // zielona opcja wystarcza, a brak komunikatu nie wydłuża okna i nie przesuwa układu.
         nextButton.hidden = true;
+        if (mcIsQuick()) {
+          feedback.hidden = true;
+        } else {
+          feedback.className = "mcq-feedback correct";
+          feedback.textContent = "Poprawna odpowiedź ✓";
+        }
         mcClearTimer();
-        mcAdvanceTimer = setTimeout(() => { mcAdvanceTimer = null; nextMultipleChoiceQuestion(); }, MC_AUTO_ADVANCE_MS);
+        mcAdvanceTimer = setTimeout(() => { mcAdvanceTimer = null; nextMultipleChoiceQuestion(); }, mcAdvanceDelay());
       } else {
         // Błędna odpowiedź: zatrzymujemy się, pokazujemy poprawną opcję i czekamy na „Dalej”.
         feedback.className = "mcq-feedback wrong";
@@ -14882,12 +15662,533 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
       if (event.key !== "Enter") return;
       const state = multipleChoiceState;
       const nextButton = mcById("studyMultipleChoiceNext");
+      // Po poprawnej odpowiedzi Enter pomija oczekiwanie i od razu pokazuje następne pytanie.
+      if (state && !mcQuestion.hidden && state.answered && mcAdvanceTimer) {
+        event.preventDefault();
+        nextMultipleChoiceQuestion();
+        return;
+      }
       // Enter przechodzi dalej po błędnej odpowiedzi (gdy przycisk ma fokus, zrobi to natywne kliknięcie).
       if (state && !mcQuestion.hidden && state.answered && !nextButton.hidden && document.activeElement !== nextButton) {
         event.preventDefault();
         nextMultipleChoiceQuestion();
       }
     });
+
+
+    /* ===== v61: zakładka Trening (log serii, historia, timer przerw) ===== */
+    const trainingPlanList = document.getElementById("trainingPlanList");
+    const PXT_PREF = "habit-pixel-rest-prefs", PXT_TIMER = "habit-pixel-rest-timer";
+    let pxtDate = getDateKey(new Date()), pxtDayId = null, pxtTab = "log", pxtHistEx = "", pxtHistLimit = 30;
+    let pxtPrefs = { def: 90, auto: true };
+    try { Object.assign(pxtPrefs, JSON.parse(localStorage.getItem(PXT_PREF)) || {}); } catch (_) {}
+    let pxtT = null, pxtInt = null, pxtCtx = null, pxtSaveTimer = null;
+    const pxtTitle = document.title;
+
+    function normalizeTrainingLog(log) {
+      const out = {};
+      if (!log || typeof log !== "object") return out;
+      const num = v => (v !== "" && v != null && isFinite(+v) && +v >= 0) ? +v : null;
+      Object.keys(log).sort().forEach(k => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(log[k])) return;
+        const sets = log[k].slice(0, 40).map(s => ({ w: num(s && s.w), r: num(s && s.r), d: !!(s && s.d) }));
+        if (sets.length) out[k] = sets;
+      });
+      return out;
+    }
+
+    function parseRestSeconds(text) {
+      const s = String(text || "").toLowerCase().replace(",", ".");
+      let m = s.match(/(\d+):(\d{2})/);
+      if (m) return +m[1] * 60 + +m[2];
+      let total = 0;
+      m = s.match(/(\d+(?:\.\d+)?)\s*(?:min|m\b)/); if (m) total += parseFloat(m[1]) * 60;
+      m = s.match(/(\d+(?:\.\d+)?)\s*(?:sek|s\b)/); if (m) total += parseFloat(m[1]);
+      if (!total && (m = s.match(/^\s*(\d+)\s*$/))) total = +m[1] <= 9 ? +m[1] * 60 : +m[1];
+      return Math.round(total);
+    }
+
+    const pxtParse = k => new Date(k + "T12:00:00");
+    const pxtShift = (k, n) => { const d = pxtParse(k); d.setDate(d.getDate() + n); return getDateKey(d); };
+    const pxtNum = v => { const s = String(v).trim().replace(",", "."); if (s === "") return null; const n = +s; return isFinite(n) && n >= 0 ? n : null; };
+    const pxtFmt = n => n == null ? "" : String(+(+n).toFixed(2)).replace(".", ",");
+    const pxtTime = sec => { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
+    const pxtShort = k => pxtParse(k).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+    const pxtFind = (dayId, exId) => { const day = training.days.find(d => d.id === dayId); const ex = day && day.exercises.find(e => e.id === exId); return ex ? { day, ex } : null; };
+    const pxtLog = (ex, k) => ex.log[k] || (ex.log[k] = []);
+    const pxtEnsure = (arr, i) => { while (arr.length <= i) arr.push({ w: null, r: null, d: false }); return arr[i]; };
+    const pxtRestOf = ex => parseRestSeconds(ex.rest) || pxtPrefs.def;
+    const pxtSessionVol = arr => arr.reduce((a, s) => a + (s.w != null && s.r != null ? s.w * s.r : 0), 0);
+    const pxtHasData = arr => arr.some(s => s.w != null || s.r != null);
+
+    function pxtPrev(ex, k) {
+      const ks = Object.keys(ex.log).filter(x => x < k && pxtHasData(ex.log[x])).sort();
+      const last = ks[ks.length - 1];
+      return last ? { key: last, sets: ex.log[last] } : null;
+    }
+
+    function pxtStats4() {
+      const id = getTodayTrainingDayId(), d = training.days.find(x => x.id === id);
+      trainingTodayStat.textContent = `${getTrainingDoneToday()}/${d ? d.exercises.length : 0}`;
+      trainingPlanStat.textContent = String(getTrainingExerciseCount());
+      trainingRecentStat.textContent = String(getTrainingDoneInLastDays(7));
+      trainingDayStat.textContent = d ? d.name : "—";
+    }
+
+    function pxtSave(now) {
+      clearTimeout(pxtSaveTimer);
+      if (now) { pxtSaveTimer = null; saveTraining(); return; }
+      pxtSaveTimer = setTimeout(() => { pxtSaveTimer = null; saveTraining(); }, 600);
+    }
+    function pxtFlush() { if (pxtSaveTimer) pxtSave(true); }
+    addEventListener("pagehide", pxtFlush);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pxtFlush(); else pxtTick(); });
+
+    /* ---------- Karta ćwiczenia ---------- */
+    function pxtCard(day, ex, key) {
+      const sets = ex.log[key] || [], prev = pxtPrev(ex, key), rest = pxtRestOf(ex), done = ex.completed.includes(key);
+      const rows = Math.max(ex.sets, sets.length), vol = pxtSessionVol(sets);
+      const today = Math.max(0, ...sets.map(s => s.w || 0));
+      const before = Math.max(0, ...Object.entries(ex.log).filter(([k]) => k < key).flatMap(([, a]) => a.map(s => s.w || 0)));
+      const repsHint = /^\d+$/.test(ex.reps) ? ex.reps : "powt.";
+      let html = "";
+      for (let i = 0; i < rows; i++) {
+        const s = sets[i] || { w: null, r: null, d: false }, p = prev && prev.sets[i];
+        html += `<div class="tr-set${s.d ? " done" : ""}" data-i="${i}"><span class="tr-n">${i + 1}</span>
+          <button class="tr-step" data-act="wstep" data-d="-2.5" aria-label="Minus 2,5 kg">−</button>
+          <input class="tr-w" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="${p && p.w != null ? pxtFmt(p.w) : "kg"}" value="${pxtFmt(s.w)}" aria-label="Ciężar, seria ${i + 1}">
+          <button class="tr-step" data-act="wstep" data-d="2.5" aria-label="Plus 2,5 kg">+</button>
+          <input class="tr-r" inputmode="numeric" autocomplete="off" placeholder="${p && p.r != null ? pxtFmt(p.r) : repsHint}" value="${pxtFmt(s.r)}" aria-label="Powtórzenia, seria ${i + 1}">
+          <button class="tr-ok" data-act="setdone" aria-pressed="${s.d}" aria-label="Seria wykonana">✓</button></div>`;
+      }
+      const prevTxt = prev ? prev.sets.filter(s => s.w != null || s.r != null).map(s => `${pxtFmt(s.w) || "?"}×${pxtFmt(s.r) || "?"}`).join(" · ") : "";
+      return `<article class="tr-card${done ? " done" : ""}" data-day="${day.id}" data-ex="${ex.id}">
+        <div class="tr-card-h"><button class="tr-check" data-act="exdone" aria-pressed="${done}" aria-label="Ćwiczenie wykonane">✓</button>
+          <div style="min-width:0"><h4>${escapeHTML(ex.name)}</h4>
+          <div class="tr-meta">${ex.sets} × ${escapeHTML(ex.reps || "?")} · przerwa ${pxtTime(rest)}</div></div>
+          ${today > before && before > 0 ? '<span class="tr-pr">🏆 PR</span>' : ""}</div>
+        ${ex.note ? `<div class="tr-note">${escapeHTML(ex.note)}</div>` : ""}
+        ${prev ? `<div class="tr-prev">Ostatnio (${pxtShort(prev.key)}): ${prevTxt}</div>` : ""}
+        <div class="tr-sets">${html}</div>
+        <div class="tr-card-f"><button class="ghost small-btn" data-act="addset">+ Seria</button>
+          ${prev ? '<button class="ghost small-btn" data-act="copyprev">↺ Jak ostatnio</button>' : ""}
+          <button class="ghost small-btn" data-act="rest">⏱ ${pxtTime(rest)}</button>
+          <span class="tr-vol">${vol ? Math.round(vol).toLocaleString("pl-PL") + " kg obj." : ""}</span></div>
+      </article>`;
+    }
+
+    function renderTrainingLog() {
+      const host = trainingDayList, bar = document.getElementById("pxtBar");
+      if (!host || !bar) return;
+      const key = pxtDate, wd = pxtParse(key).getDay();
+      const matches = training.days.filter(d => getWeekdayFromTrainingDay(d) === wd);
+      let day = training.days.find(d => d.id === pxtDayId) || matches.find(d => d.exercises.length) || matches[0] || training.days[0];
+      pxtDayId = day ? day.id : null;
+      const label = pxtParse(key).toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
+      const isToday = key === getDateKey(new Date());
+      const presets = [45, 60, 90, 120, 180];
+      bar.innerHTML = `
+        <div class="tr-date"><button class="ghost" data-act="dprev" aria-label="Poprzedni dzień">‹</button>
+          <label class="tr-datebox">${label}${isToday ? " · dziś" : ""}<input type="date" id="pxtDateInput" value="${key}"></label>
+          <button class="ghost" data-act="dnext" aria-label="Następny dzień">›</button>
+          ${isToday ? "" : '<button class="ghost" data-act="dtoday">Dziś</button>'}</div>
+        <div class="tr-chips">${training.days.map(d => `<button class="tr-chip${day && d.id === day.id ? " on" : ""}" data-act="day" data-id="${d.id}">${escapeHTML(d.name)}<small>${d.exercises.filter(e => e.completed.includes(key)).length}/${d.exercises.length}</small></button>`).join("")}</div>
+        <div class="tr-restbar"><span>Przerwa domyślna:</span>
+          ${presets.map(s => `<button class="tr-chip${pxtPrefs.def === s ? " on" : ""}" data-act="preset" data-sec="${s}">${pxtTime(s)}</button>`).join("")}
+          <button class="tr-chip${presets.includes(pxtPrefs.def) ? "" : " on"}" data-act="preset" data-sec="0">${presets.includes(pxtPrefs.def) ? "Własna…" : pxtTime(pxtPrefs.def)}</button>
+          <button class="tr-chip" data-act="reststart">⏱ Start</button>
+          <label class="tr-switch"><input type="checkbox" data-act="auto" ${pxtPrefs.auto ? "checked" : ""}> auto po serii</label></div>`;
+      host.innerHTML = !day ? `<div class="empty-box">Brak dni treningowych. Dodaj dzień w zakładce „Plan”.</div>`
+        : day.exercises.length ? day.exercises.map(ex => pxtCard(day, ex, key)).join("")
+        : `<div class="empty-box">Ten dzień nie ma jeszcze ćwiczeń. Dodaj je w zakładce „Plan”.</div>`;
+    }
+
+    /* ---------- Historia ---------- */
+    function renderTrainingHistory() {
+      const host = document.getElementById("pxtHist");
+      if (!host) return;
+      const names = [...new Set(training.days.flatMap(d => d.exercises.map(e => e.name)))].sort((a, b) => a.localeCompare(b, "pl"));
+      if (pxtHistEx && !names.includes(pxtHistEx)) pxtHistEx = "";
+      const entries = [];
+      training.days.forEach(day => day.exercises.forEach(ex => {
+        if (pxtHistEx && ex.name !== pxtHistEx) return;
+        new Set([...Object.keys(ex.log), ...ex.completed]).forEach(k => entries.push({ k, day, ex, sets: ex.log[k] || [] }));
+      }));
+      entries.sort((a, b) => a.k < b.k ? 1 : a.k > b.k ? -1 : a.ex.name.localeCompare(b.ex.name, "pl"));
+      const dates = new Set(entries.map(e => e.k));
+      let sets = 0, vol = 0, best = 0, bestKey = "";
+      entries.forEach(e => e.sets.forEach(s => { if (s.w != null && s.r != null) { sets++; vol += s.w * s.r; } if (s.w != null && s.w > best) { best = s.w; bestKey = e.k; } }));
+      const pts = {};
+      entries.forEach(e => { const m = Math.max(0, ...e.sets.map(s => s.w || 0)); if (m > 0) pts[e.k] = Math.max(pts[e.k] || 0, m); });
+      const keys = Object.keys(pts).sort(), vals = keys.map(k => pts[k]);
+      let chart = "";
+      if (pxtHistEx && keys.length >= 2) {
+        const mn = Math.min(...vals), mx = Math.max(...vals), span = mx - mn || 1;
+        const P = vals.map((v, i) => [10 + i * 300 / (vals.length - 1), 90 - (v - mn) / span * 70]);
+        chart = `<div class="tr-h-chart"><div class="muted" style="margin-bottom:6px">Najcięższa seria w czasie (kg)</div>
+          <svg viewBox="0 0 320 110" role="img" aria-label="Wykres ciężaru"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${P.map(p => p.join(",")).join(" ")}"/>
+          ${P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--accent-2)"/>`).join("")}
+          <text x="10" y="106" fill="var(--muted-2)" font-size="11">${pxtShort(keys[0])}</text><text x="310" y="106" text-anchor="end" fill="var(--muted-2)" font-size="11">${pxtShort(keys[keys.length - 1])}</text>
+          <text x="10" y="12" fill="var(--muted)" font-size="11">${pxtFmt(mx)} kg</text></svg></div>`;
+      }
+      const shown = entries.slice(0, pxtHistLimit);
+      host.innerHTML = `
+        <label class="field-label">Ćwiczenie<select id="pxtHistSel"><option value="">Wszystkie ćwiczenia</option>${names.map(n => `<option${n === pxtHistEx ? " selected" : ""}>${escapeHTML(n)}</option>`).join("")}</select></label>
+        <div class="dashboard-grid tr-h-sum" style="margin-top:12px">
+          <div class="stat-card"><span class="stat-label">Dni z danymi</span><span class="stat-value">${dates.size}</span></div>
+          <div class="stat-card"><span class="stat-label">Serie</span><span class="stat-value">${sets}</span></div>
+          <div class="stat-card"><span class="stat-label">Objętość</span><span class="stat-value">${Math.round(vol).toLocaleString("pl-PL")} kg</span></div>
+          <div class="stat-card"><span class="stat-label">Rekord</span><span class="stat-value">${best ? pxtFmt(best) + " kg" : "—"}</span><span class="stat-sub">${bestKey ? pxtShort(bestKey) : "brak zapisanych ciężarów"}</span></div>
+        </div>${chart}
+        ${shown.length ? shown.map(e => `<div class="tr-h-row"><div class="tr-h-date">${pxtShort(e.k)}<small>${pxtParse(e.k).toLocaleDateString("pl-PL", { weekday: "short" })}</small></div>
+          <div class="tr-h-body"><b>${escapeHTML(e.ex.name)}</b><div class="tr-h-sets">${pxtHasData(e.sets) ? e.sets.filter(s => s.w != null || s.r != null).map(s => `<span class="${s.d ? "ok" : ""}">${pxtFmt(s.w) || "?"} × ${pxtFmt(s.r) || "?"}</span>`).join("") : "<span class=\"ok\">wykonane</span>"}</div></div>
+          <button class="ghost small-btn" data-act="open" data-date="${e.k}" data-id="${e.day.id}">Otwórz</button></div>`).join("") : `<div class="empty-box">Brak zapisanych treningów. Wpisz ciężary w zakładce „Trening”.</div>`}
+        ${entries.length > shown.length ? '<div class="settings-row" style="margin-top:12px"><button class="ghost" data-act="more">Pokaż więcej</button></div>' : ""}`;
+    }
+
+    function renderTraining() {
+      normalizeTraining();
+      pxtStats4();
+      renderTrainingPlan();
+      renderTrainingLog();
+      if (pxtTab === "history") renderTrainingHistory();
+    }
+
+    /* ---------- Timer przerwy ---------- */
+    const pxtEl = document.createElement("div");
+    pxtEl.className = "px-rest"; pxtEl.hidden = true;
+    pxtEl.innerHTML = `<div class="px-rest-row"><div><small id="pxtRestLabel">Przerwa</small><div class="px-rest-time" id="pxtRestTime">0:00</div></div>
+      <div class="px-rest-btns"><button class="ghost" data-r="-15">−15 s</button><button class="ghost" data-r="15">+15 s</button><button class="ghost" data-r="pause" id="pxtRestPause">Pauza</button><button data-r="skip">Pomiń</button></div></div>
+      <div class="px-rest-track"><i id="pxtRestFill"></i></div>`;
+    document.body.appendChild(pxtEl);
+    const pxtSetHdr = () => { const h = document.querySelector("header"); if (h) document.documentElement.style.setProperty("--px-hdr", h.offsetHeight + "px"); };
+    pxtSetHdr(); addEventListener("resize", pxtSetHdr);
+    if (window.ResizeObserver && document.querySelector("header")) new ResizeObserver(pxtSetHdr).observe(document.querySelector("header"));
+
+    function pxtBeep() {
+      try {
+        pxtCtx = pxtCtx || new (window.AudioContext || window.webkitAudioContext)();
+        pxtCtx.resume && pxtCtx.resume();
+        [0, 0.28, 0.56].forEach((t, i) => {
+          const o = pxtCtx.createOscillator(), g = pxtCtx.createGain(), at = pxtCtx.currentTime + t;
+          o.frequency.value = i === 2 ? 1175 : 880; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.25, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+          o.connect(g); g.connect(pxtCtx.destination); o.start(at); o.stop(at + 0.22);
+        });
+      } catch (_) {}
+    }
+    function pxtPersist() { try { pxtT ? localStorage.setItem(PXT_TIMER, JSON.stringify(pxtT)) : localStorage.removeItem(PXT_TIMER); } catch (_) {} }
+    function pxtLeft() { return pxtT.paused != null ? pxtT.paused / 1000 : (pxtT.end - Date.now()) / 1000; }
+
+    function pxtTick() {
+      if (!pxtT) { pxtEl.hidden = true; document.title = pxtTitle; clearInterval(pxtInt); pxtInt = null; return; }
+      const left = pxtLeft();
+      if (!pxtT.over && left <= 0) {
+        pxtT.over = true; pxtT.overAt = Date.now(); pxtPersist();
+        try { navigator.vibrate && navigator.vibrate([250, 120, 250, 120, 400]); } catch (_) {}
+        pxtBeep();
+      }
+      if (pxtT.over && Date.now() - pxtT.overAt > 12000) { pxtStop(); return; }
+      pxtEl.hidden = false;
+      pxtEl.classList.toggle("over", !!pxtT.over);
+      document.getElementById("pxtRestTime").textContent = pxtT.over ? "Start!" : pxtTime(left);
+      document.getElementById("pxtRestLabel").textContent = pxtT.over ? "Koniec przerwy — następna seria" : pxtT.label + (pxtT.paused != null ? " · pauza" : "");
+      document.getElementById("pxtRestFill").style.transform = `scaleX(${pxtT.over ? 0 : Math.max(0, Math.min(1, left / pxtT.total))})`;
+      document.getElementById("pxtRestPause").textContent = pxtT.paused != null ? "Wznów" : "Pauza";
+      document.title = pxtT.over ? pxtTitle : `⏱ ${pxtTime(left)} · ${pxtTitle}`;
+    }
+    function pxtStart(sec, label) {
+      sec = Math.max(5, Math.round(sec));
+      pxtT = { end: Date.now() + sec * 1000, total: sec, label: label || "Przerwa", paused: null, over: false };
+      pxtPersist(); pxtBeepPrime(); pxtTick();
+      if (!pxtInt) pxtInt = setInterval(pxtTick, 250);
+    }
+    function pxtBeepPrime() { try { pxtCtx = pxtCtx || new (window.AudioContext || window.webkitAudioContext)(); pxtCtx.resume && pxtCtx.resume(); } catch (_) {} }
+    function pxtStop() { pxtT = null; pxtPersist(); pxtTick(); }
+    pxtEl.addEventListener("click", e => {
+      const b = e.target.closest("[data-r]"); if (!b || !pxtT) return;
+      const r = b.dataset.r;
+      if (r === "skip") return pxtStop();
+      if (pxtT.over) return pxtStop();
+      if (r === "pause") { if (pxtT.paused != null) { pxtT.end = Date.now() + pxtT.paused; pxtT.paused = null; } else pxtT.paused = Math.max(0, pxtT.end - Date.now()); }
+      else { const d = +r * 1000; if (pxtT.paused != null) pxtT.paused = Math.max(1000, pxtT.paused + d); else pxtT.end = Math.max(Date.now() + 1000, pxtT.end + d); pxtT.total = Math.max(pxtT.total + (d > 0 ? +r : 0), pxtLeft()); }
+      pxtPersist(); pxtTick();
+    });
+    try {
+      const saved = JSON.parse(localStorage.getItem(PXT_TIMER));
+      if (saved && !saved.over && (saved.paused != null || saved.end > Date.now())) { pxtT = saved; pxtTick(); pxtInt = setInterval(pxtTick, 250); }
+      else localStorage.removeItem(PXT_TIMER);
+    } catch (_) {}
+
+    /* ---------- Zdarzenia zakładki ---------- */
+    (function () {
+      const view = document.getElementById("view-training");
+      if (!view) return;
+      const rerender = () => { renderTrainingLog(); };
+      const commit = (dayId, exId, completion) => {
+        pxtSave(true);
+        const f = pxtFind(dayId, exId), card = view.querySelector(`.tr-card[data-ex="${exId}"]`);
+        if (f && card) card.outerHTML = pxtCard(f.day, f.ex, pxtDate);
+        const chip = view.querySelector(`.tr-chip[data-id="${dayId}"] small`);
+        if (f && chip) chip.textContent = `${f.day.exercises.filter(e => e.completed.includes(pxtDate)).length}/${f.day.exercises.length}`;
+        if (completion) { pxtStats4(); scheduleRenderHabits(); renderDevelopment(); }
+      };
+      const setTab = tab => {
+        pxtTab = tab;
+        view.querySelectorAll(".tr-tab").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+        document.getElementById("trPaneLog").hidden = tab !== "log";
+        document.getElementById("trPaneHistory").hidden = tab !== "history";
+        document.getElementById("trPanePlan").hidden = tab !== "plan";
+        if (tab === "history") renderTrainingHistory();
+      };
+      const toggleCompleted = (ex, key, on) => { const has = ex.completed.includes(key); if (on && !has) ex.completed = [...ex.completed, key].sort(); if (!on && has) ex.completed = ex.completed.filter(k => k !== key); return on !== has; };
+
+      view.addEventListener("click", e => {
+        const b = e.target.closest("[data-act]");
+        if (!b || !view.contains(b) || b.tagName === "INPUT") return;
+        const act = b.dataset.act;
+        if (act === "tab") return setTab(b.dataset.tab);
+        if (act === "dprev" || act === "dnext") { pxtFlush(); pxtDate = pxtShift(pxtDate, act === "dprev" ? -1 : 1); pxtDayId = null; return rerender(); }
+        if (act === "dtoday") { pxtDate = getDateKey(new Date()); pxtDayId = null; return rerender(); }
+        if (act === "day") { pxtDayId = b.dataset.id; return rerender(); }
+        if (act === "preset") {
+          let s = +b.dataset.sec;
+          if (!s) { const v = prompt("Długość przerwy (np. 75, 1:15 albo 2 min):", pxtTime(pxtPrefs.def)); s = parseRestSeconds(v); if (!s) return; }
+          pxtPrefs.def = s; localStorage.setItem(PXT_PREF, JSON.stringify(pxtPrefs)); return rerender();
+        }
+        if (act === "reststart") return pxtStart(pxtPrefs.def, "Przerwa");
+        if (act === "open") { pxtFlush(); pxtDate = b.dataset.date; pxtDayId = b.dataset.id; setTab("log"); rerender(); return window.scrollTo({ top: 0, behavior: "smooth" }); }
+        if (act === "more") { pxtHistLimit += 30; return renderTrainingHistory(); }
+        const card = b.closest(".tr-card"); if (!card) return;
+        const f = pxtFind(card.dataset.day, card.dataset.ex); if (!f) return;
+        const { day, ex } = f, arr = pxtLog(ex, pxtDate), row = b.closest(".tr-set"), i = row ? +row.dataset.i : 0;
+        if (act === "setdone") {
+          const before = arr.filter(s => s.d).length, s = pxtEnsure(arr, i), prev = pxtPrev(ex, pxtDate);
+          s.d = !s.d;
+          if (s.d) {
+            const up = arr[i - 1], p = prev && prev.sets[i];
+            if (s.w == null) s.w = up && up.w != null ? up.w : (p ? p.w : null);
+            if (s.r == null) s.r = up && up.r != null ? up.r : (p && p.r != null ? p.r : (/^\d+$/.test(ex.reps) ? +ex.reps : null));
+          }
+          const after = arr.filter(x => x.d).length;
+          let changed = false;
+          if (after >= ex.sets && before < ex.sets) changed = toggleCompleted(ex, pxtDate, true);
+          else if (after < ex.sets && before >= ex.sets) changed = toggleCompleted(ex, pxtDate, false);
+          const started = s.d && pxtPrefs.auto;
+          commit(day.id, ex.id, changed);
+          if (started) pxtStart(pxtRestOf(ex), `${ex.name} · seria ${i + 1}`);
+        } else if (act === "exdone") {
+          toggleCompleted(ex, pxtDate, !ex.completed.includes(pxtDate)); commit(day.id, ex.id, true);
+        } else if (act === "wstep") {
+          const inp = row.querySelector(".tr-w"), cur = pxtNum(inp.value), base = cur != null ? cur : (pxtNum(inp.placeholder) || 0);
+          const v = Math.max(0, base + +b.dataset.d); inp.value = pxtFmt(v); pxtEnsure(arr, i).w = v; pxtSave();
+        } else if (act === "addset") {
+          pxtEnsure(arr, Math.max(ex.sets, arr.length)); commit(day.id, ex.id, false);
+        } else if (act === "copyprev") {
+          const prev = pxtPrev(ex, pxtDate); if (!prev) return;
+          prev.sets.forEach((p, k) => { const s = pxtEnsure(arr, k); if (s.w == null) s.w = p.w; if (s.r == null) s.r = p.r; });
+          commit(day.id, ex.id, false);
+        } else if (act === "rest") {
+          pxtStart(pxtRestOf(ex), ex.name);
+        }
+      });
+
+      view.addEventListener("input", e => {
+        const t = e.target;
+        if (!t.matches(".tr-w, .tr-r")) return;
+        const card = t.closest(".tr-card"), row = t.closest(".tr-set"), f = pxtFind(card.dataset.day, card.dataset.ex);
+        if (!f) return;
+        const arr = pxtLog(f.ex, pxtDate);
+        pxtEnsure(arr, +row.dataset.i)[t.classList.contains("tr-w") ? "w" : "r"] = pxtNum(t.value);
+        const v = pxtSessionVol(arr), el = card.querySelector(".tr-vol");
+        if (el) el.textContent = v ? Math.round(v).toLocaleString("pl-PL") + " kg obj." : "";
+        pxtSave();
+      });
+      view.addEventListener("change", e => {
+        const t = e.target;
+        if (t.id === "pxtDateInput" && t.value) { pxtFlush(); pxtDate = t.value; pxtDayId = null; rerender(); }
+        else if (t.id === "pxtHistSel") { pxtHistEx = t.value; pxtHistLimit = 30; renderTrainingHistory(); }
+        else if (t.dataset && t.dataset.act === "auto") { pxtPrefs.auto = t.checked; localStorage.setItem(PXT_PREF, JSON.stringify(pxtPrefs)); }
+      });
+      view.addEventListener("focusin", e => { if (e.target.matches(".tr-w, .tr-r")) setTimeout(() => { try { e.target.select(); } catch (_) {} }, 0); });
+      view.addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        const t = e.target, row = t.closest && t.closest(".tr-set");
+        if (!row) return;
+        e.preventDefault();
+        if (t.classList.contains("tr-w")) row.querySelector(".tr-r").focus();
+        else if (t.classList.contains("tr-r")) row.querySelector(".tr-ok").click();
+      });
+    })();
+
+
+    /* ===== v62: Nauka — podzakładki, wyszukiwarka, liczniki; Waga — zakres wykresu ===== */
+    let weightCustomFrom = "", weightCustomTo = "";
+
+    function applyWeightCustomRange() {
+      const fromEl = document.getElementById("weightFromInput"), toEl = document.getElementById("weightToInput");
+      let f = fromEl.value, t = toEl.value;
+      if (f && t && f > t) { const x = f; f = t; t = x; }
+      fromEl.value = f; toEl.value = t;
+      weightCustomFrom = f; weightCustomTo = t;
+      renderWeight();
+    }
+    function setWeightQuickRange(days) {
+      const to = new Date(), from = new Date();
+      from.setDate(from.getDate() - (days - 1));
+      document.getElementById("weightFromInput").value = getDateKey(from);
+      document.getElementById("weightToInput").value = getDateKey(to);
+      applyWeightCustomRange();
+    }
+    function setWeightFullRange() {
+      const first = getFirstWeight();
+      document.getElementById("weightFromInput").value = first ? getDateKey(new Date(first.date)) : getDateKey(new Date());
+      document.getElementById("weightToInput").value = getDateKey(new Date());
+      applyWeightCustomRange();
+    }
+
+    (function () {
+      const view = document.getElementById("view-study");
+      if (!view) return;
+      view.dataset.sx = "learn";
+      const fold = s => String(s || "").toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const inputs = [["sxSearchWords", "studyWordsList"], ["sxSearchConcepts", "studyConceptsList"]];
+      const clearSearch = () => inputs.forEach(([i]) => { const el = document.getElementById(i); if (el && el.value) { el.value = ""; el.dispatchEvent(new Event("input")); } });
+
+      const setSx = tab => {
+        view.dataset.sx = tab;
+        view.querySelectorAll(".sx-tab").forEach(b => b.classList.toggle("on", b.dataset.sx === tab));
+        if (tab === "list") {
+          localStorage.setItem(studyWordsVisibleStorageKey, "true");
+          localStorage.setItem(studyConceptsVisibleStorageKey, "true");
+          renderStudyWordsOnly(); renderStudyConceptsOnly();
+        } else if (tab === "learn") {
+          requestAnimationFrame(() => renderStudy());
+        }
+      };
+      view.querySelectorAll(".sx-tab").forEach(b => b.addEventListener("click", () => setSx(b.dataset.sx)));
+
+      const sync = () => view.querySelectorAll("[data-src]").forEach(el => { const src = document.getElementById(el.dataset.src); if (src) el.textContent = src.textContent; });
+      ["studyWrongStat", "studyCorrectStat", "studyWordsStat"].forEach(id => {
+        const n = document.getElementById(id);
+        if (n) new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true });
+      });
+      sync();
+
+      inputs.forEach(([inputId, listId]) => {
+        const input = document.getElementById(inputId), list = document.getElementById(listId), hint = document.getElementById(inputId + "Hint");
+        if (!input || !list) return;
+        const isWords = inputId === "sxSearchWords";
+        const apply = () => {
+          const q = fold(input.value.trim());
+          let shown = 0, total = 0;
+          list.querySelectorAll(".study-word-card").forEach(c => { total++; const ok = !q || fold(c.textContent).includes(q); c.style.display = ok ? "" : "none"; if (ok) shown++; });
+          if (hint) hint.textContent = q ? `Znaleziono ${shown} z ${total}` : "";
+        };
+        new MutationObserver(apply).observe(list, { childList: true, subtree: true });
+        let timer;
+        input.addEventListener("input", () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const q = input.value.trim();
+            if (isWords) { studyWordsShownCount = q ? 1e9 : studyVisibleListLimit; renderStudyWordsOnly(); }
+            else { studyConceptsShownCount = q ? 1e9 : studyVisibleListLimit; renderStudyConceptsOnly(); }
+            apply();
+          }, 180);
+        });
+      });
+      ["studyTabWords", "studyTabConcepts", "studyLanguageSelect"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(id === "studyLanguageSelect" ? "change" : "click", clearSearch);
+      });
+    })();
+
+
+    /* ===== v64: własna wysuwana lista kategorii w Nauce (zamiast natywnego select) ===== */
+    (function () {
+      const sel = document.getElementById("studyLanguageSelect");
+      if (!sel) return;
+      sel.style.display = "none";
+
+      const wrap = document.createElement("div");
+      wrap.className = "sx-dd";
+      wrap.innerHTML = '<button type="button" class="sx-dd-btn" aria-haspopup="listbox" aria-expanded="false"><span></span>' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+      sel.insertAdjacentElement("afterend", wrap);
+      const btn = wrap.firstElementChild, label = btn.firstElementChild;
+      const menu = document.createElement("div");
+      menu.className = "sx-dd-menu"; menu.setAttribute("role", "listbox");
+      document.body.appendChild(menu);
+      let isOpen = false, kb = -1;
+
+      function sync() {
+        const opts = [...sel.options], cur = opts[sel.selectedIndex];
+        label.textContent = cur ? cur.textContent : "Brak kategorii";
+        wrap.classList.toggle("empty", !cur);
+        menu.innerHTML = opts.length
+          ? opts.map((o, i) => `<div class="sx-dd-opt${i === sel.selectedIndex ? " sel" : ""}" role="option" aria-selected="${i === sel.selectedIndex}" data-i="${i}">${escapeHTML(o.textContent)}</div>`).join("")
+          : '<div class="sx-dd-empty">Brak kategorii — dodaj ją w zakładce „Dodaj”.</div>';
+      }
+      function place() {
+        const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, above = r.top;
+        const up = below < Math.min(menu.scrollHeight, 320) + 12 && above > below;
+        menu.classList.toggle("up", up);
+        menu.style.left = r.left + "px"; menu.style.width = r.width + "px";
+        menu.style.maxHeight = Math.max(140, Math.min(320, (up ? above : below) - 14)) + "px";
+        if (up) { menu.style.top = "auto"; menu.style.bottom = (innerHeight - r.top + 6) + "px"; }
+        else { menu.style.bottom = "auto"; menu.style.top = (r.bottom + 6) + "px"; }
+      }
+      function mark(i) {
+        const items = [...menu.querySelectorAll(".sx-dd-opt")];
+        if (!items.length) return;
+        kb = Math.max(0, Math.min(items.length - 1, i));
+        items.forEach((el, k) => el.classList.toggle("kb", k === kb));
+        items[kb].scrollIntoView({ block: "nearest" });
+      }
+      function openMenu() {
+        if (isOpen) return;
+        sync(); place();
+        isOpen = true;
+        wrap.classList.add("open"); menu.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        mark(sel.selectedIndex);
+      }
+      function closeMenu() {
+        if (!isOpen) return;
+        isOpen = false;
+        wrap.classList.remove("open"); menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
+      }
+      function choose(i) {
+        if (i >= 0 && i < sel.options.length && i !== sel.selectedIndex) {
+          sel.selectedIndex = i;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        sync(); closeMenu();
+      }
+
+      btn.addEventListener("click", () => (isOpen ? closeMenu() : openMenu()));
+      menu.addEventListener("click", e => { const o = e.target.closest(".sx-dd-opt"); if (o) choose(+o.dataset.i); });
+      document.addEventListener("pointerdown", e => { if (isOpen && !wrap.contains(e.target) && !menu.contains(e.target)) closeMenu(); });
+      document.addEventListener("keydown", e => {
+        if (!isOpen) return;
+        if (e.key === "Escape") { e.preventDefault(); closeMenu(); btn.focus(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); mark(kb + 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); mark(kb - 1); }
+        else if (e.key === "Home") { e.preventDefault(); mark(0); }
+        else if (e.key === "End") { e.preventDefault(); mark(1e6); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(kb); btn.focus(); }
+        else if (e.key === "Tab") closeMenu();
+      }, true);
+      addEventListener("scroll", () => { if (isOpen) closeMenu(); }, { passive: true });
+      addEventListener("resize", () => { if (isOpen) place(); });
+      btn.addEventListener("keydown", e => { if (!isOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); openMenu(); } });
+
+      new MutationObserver(() => { if (!isOpen) sync(); }).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["selected"] });
+      sel.addEventListener("change", sync);
+      if (typeof renderStudy === "function") {
+        const original = renderStudy;
+        window.renderStudy = function () { const r = original.apply(this, arguments); if (!isOpen) sync(); return r; };
+      }
+      sync();
+    })();
 
     updateNotePasswordInputState();
     updateDriveAutoSyncUi();
@@ -14913,6 +16214,87 @@ fotosynteza = proces wytwarzania glukozy przy udziale światła"></textarea>
     updateDriveAutoSyncUi();
     startDriveAutoSyncLoop();
     startDevelopmentDayRolloverWatcher();
+  
+    /* ===== v60: ulepszenia interfejsu (niezależne od logiki aplikacji) ===== */
+    (function () {
+      const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const views = ["one", "study", "two", "habit", "training", "weight", "settings"];
+
+      // 1) Przewijanie do góry + lekki haptyk przy zmianie zakładki
+      if (typeof switchView === "function") {
+        const original = switchView;
+        window.switchView = function (name) {
+          const changed = !document.getElementById("view-" + name)?.classList.contains("active");
+          const result = original.apply(this, arguments);
+          if (changed) {
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+            try { navigator.vibrate && navigator.vibrate(8); } catch (_) {}
+          }
+          return result;
+        };
+      }
+
+      // 2) Skróty klawiszowe (desktop): Alt+1…7 – zakładki
+      document.addEventListener("keydown", e => {
+        if (!e.altKey || e.ctrlKey || e.metaKey) return;
+        const t = e.target;
+        if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+        const m = /^Digit([1-7])$/.exec(e.code);
+        if (!m) return;
+        e.preventDefault();
+        window.switchView(views[+m[1] - 1]);
+      });
+      document.querySelectorAll(".footer-btn").forEach((b, i) => { if (i < 7) b.title = (b.title ? b.title + " · " : "") + "Alt+" + (i + 1); });
+
+      // 3) Pasek postępu przewijania + przycisk „Do góry”
+      const topBtn = document.createElement("button");
+      topBtn.type = "button"; topBtn.className = "px-top"; topBtn.setAttribute("aria-label", "Wróć na górę"); topBtn.textContent = "↑";
+      topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
+      document.body.appendChild(topBtn);
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(() => {
+          const max = document.documentElement.scrollHeight - innerHeight;
+          document.documentElement.style.setProperty("--px-scroll", max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+          topBtn.classList.toggle("show", scrollY > 700);
+          ticking = false;
+        });
+      }
+      addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      // 4) „Pop” przy zmianie liczników + pikselowe konfetti przy komplecie celów
+      function burst(el) {
+        if (reduce) return;
+        const r = el.getBoundingClientRect(), colors = ["#5d8dff", "#8db0ff", "#53d6a2", "#ffd166", "#eef3ff"];
+        for (let i = 0; i < 18; i++) {
+          const p = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+          p.className = "px-burst";
+          p.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${colors[i % colors.length]};` +
+            `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d + 20}px;--rot:${Math.random() * 180}deg`;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1000);
+        }
+      }
+      const watch = [...document.querySelectorAll(".top-chip b, .dev-pulse b")];
+      const last = new Map(watch.map(el => [el, el.textContent]));
+      const mo = new MutationObserver(list => {
+        const seen = new Set();
+        list.forEach(m => { const el = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (el && last.has(el)) seen.add(el); });
+        seen.forEach(el => {
+          const was = last.get(el), now = el.textContent;
+          if (was === now) return;
+          last.set(el, now);
+          if (!reduce) { el.classList.remove("px-pop"); void el.offsetWidth; el.classList.add("px-pop"); }
+          if (el.id === "topDoneToday") {
+            const m = /^(\d+)\s*\/\s*(\d+)$/.exec(now), w = /^(\d+)\s*\/\s*(\d+)$/.exec(was || "");
+            if (m && +m[2] > 0 && m[1] === m[2] && !(w && w[1] === w[2])) burst(el);
+          }
+        });
+      });
+      watch.forEach(el => mo.observe(el, { childList: true, characterData: true, subtree: true }));
+    })();
   </script>
 
 </body>
